@@ -8,7 +8,6 @@ shipment information grouped by purchase order number and sales order number for
 
 Function: getOrderShipmentNotification()
 """
-from datetime import datetime
 
 from pydantic import Field, field_validator, model_validator
 
@@ -41,7 +40,7 @@ class Package(base.PSBaseModel):
     # Required by the schema, but suppliers send packages without one (no tracking number yet, or freight):
     # Cutter & Buck. A missing one must not reject the whole answer.
     trackingNumber: base.String128 | None
-    shipmentDate: datetime
+    shipmentDate: common.ShipmentDate
     dimUOM: common.DimUOM | None
     length: float | None
     width: float | None

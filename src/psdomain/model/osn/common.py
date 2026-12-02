@@ -1,4 +1,20 @@
+from datetime import datetime
+from typing import Annotated
+
+from pydantic import BeforeValidator, Field
+
 from ..base import StrEnum
+
+
+def _blank_to_none(value):
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
+# A package's shipmentDate. The schema requires it, but suppliers send packages without one (OTTO Cap sends
+# null), and one such package must not reject the whole answer. A value that is there must still be a date.
+ShipmentDate = Annotated[datetime | None, BeforeValidator(_blank_to_none), Field(default=None)]
 
 
 class QueryType(StrEnum):
