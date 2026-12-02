@@ -1,9 +1,9 @@
-from datetime import datetime
 from decimal import Decimal
 
 from pydantic import AliasChoices, Field
 
 from .. import base
+from . import common
 from .common import ShipmentDestinationType, PreProductionProofType, DimUOM, WeightUOM, TRACKING_URLS
 
 
@@ -67,7 +67,7 @@ class Package(base.PSBaseModel):
     id: int | None
     # Required by the schema, but suppliers send packages without one (see the 1.0.0 Package).
     trackingNumber: base.String128 | None
-    shipmentDate: datetime
+    shipmentDate: common.ShipmentDate
     Dimension: Dimension | None
     FreightDetails: FreightDetails | None
     shippingAccount: base.String128 | None

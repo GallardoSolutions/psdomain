@@ -198,10 +198,9 @@ def package_from_proto(p: "proto.PackageV100") -> Package:
     if p.HasField("id"):
         pkg_id = int(p.id)
 
-    shipment_date = datetime_from_proto(p.shipment_date)
-    # shipmentDate is required, so ensure we have a fallback
-    if shipment_date is None:
-        shipment_date = datetime.now(tz=timezone.utc)
+    # A package the supplier sent without a date was cached without one: it comes back without one, not as
+    # the epoch an unset Timestamp reads as.
+    shipment_date = datetime_from_proto(p.shipment_date) if p.HasField("shipment_date") else None
 
     dim_uom = None
     if p.HasField("dim_uom") and p.dim_uom:
