@@ -65,7 +65,8 @@ class ItemArray(base.PSBaseModel):
 
 class Package(base.PSBaseModel):
     id: int | None
-    trackingNumber: base.String128
+    # Required by the schema, but suppliers send packages without one (see the 1.0.0 Package).
+    trackingNumber: base.String128 | None
     shipmentDate: datetime
     Dimension: Dimension | None
     FreightDetails: FreightDetails | None

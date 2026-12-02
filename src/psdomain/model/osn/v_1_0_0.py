@@ -10,7 +10,7 @@ Function: getOrderShipmentNotification()
 """
 from datetime import datetime
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from .. import base
 from . import common
@@ -38,7 +38,9 @@ class ItemArray(base.PSBaseModel):
 
 class Package(base.PSBaseModel):
     id: int | None = Field(default=None)
-    trackingNumber: base.String128
+    # Required by the schema, but suppliers send packages without one (no tracking number yet, or freight):
+    # Cutter & Buck. A missing one must not reject the whole answer.
+    trackingNumber: base.String128 | None
     shipmentDate: datetime
     dimUOM: common.DimUOM | None
     length: float | None
@@ -98,6 +100,13 @@ class SalesOrder(base.PSBaseModel):
     salesOrderNumber: str
     complete: bool
     ShipmentLocationArray: ShipmentLocationArray
+
+    @field_validator('ShipmentLocationArray', mode='before')
+    @classmethod
+    def no_locations_when_missing(cls, value):
+        # Required by the schema, but Cutter & Buck sends sales orders without it: read as no locations, which
+        # is also what the protobuf cache gives back for it.
+        return {'ShipmentLocation': []} if value is None else value
 
 
 class SalesOrderArray(base.PSBaseModel):
