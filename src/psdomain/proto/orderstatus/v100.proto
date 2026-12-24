@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+// The answers of the PromoStandards Order Status 1.0.0 routes of the PSRESTful API,
+// for a caller that sends "Accept: application/protobuf" or "application/x-protobuf".
+// They hold the same data as the JSON answers.
+//
+// - Dates are text, exactly as in the JSON. A date without a time zone has none here either.
+// - An "optional" field that is not set is null in the JSON.
+// - A list has its own message. Not set, the JSON has null. Set with no items, the JSON has
+//   an empty list.
+// - order_status_detail_array has no "optional" because it is always set.
+
+package promostandards.orderstatus.v100;
+
+message GetOrderStatusDetailsResponse {
+  optional OrderStatusArray order_status_array = 1;
+  // Most suppliers send the error as a text. Some send a code with a description.
+  // Neither is set when the JSON has null.
+  oneof error_message {
+    string error_message_text = 2;
+    ErrorMessage error_message_coded = 3;
+  }
+}
+
+message ErrorMessage {
+  int64 code = 1;
+  string description = 2;
+}
+
+message OrderStatusArray {
+  repeated OrderStatus order_status = 1;
+}
+
+message OrderStatus {
+  string purchase_order_number = 1;
+  OrderStatusDetailArray order_status_detail_array = 2;
+}
+
+message OrderStatusDetailArray {
+  repeated OrderStatusDetail order_status_detail = 1;
+}
+
+message OrderStatusDetail {
+  string factory_order_number = 1;
+  int64 status_id = 2;
+  optional string status_name = 3;
+  optional bool response_required = 4;
+  string valid_timestamp = 5;
+  optional string expected_ship_date = 6;
+  optional string expected_delivery_date = 7;
+  optional ResponseToArray response_to_array = 8;
+  optional string additional_explanation = 9;
+}
+
+message ResponseToArray {
+  repeated RespondTo respond_to = 1;
+}
+
+message RespondTo {
+  optional string name = 1;
+  optional string email_address = 2;
+  optional string phone_number = 3;
+}
+
+message GetOrderStatusTypesResponse {
+  optional StatusArray status_array = 1;
+  optional string error_message = 2;
+}
+
+message StatusArray {
+  repeated Status status = 1;
+}
+
+message Status {
+  int64 id = 1;
+  string name = 2;
+}

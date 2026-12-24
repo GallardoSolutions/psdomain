@@ -1,0 +1,138 @@
+syntax = "proto3";
+
+// The answers of the PromoStandards Invoice 1.0.0 routes of the PSRESTful API,
+// /v1.0.0/suppliers/{supplier_code}/invoices and voided-invoices, and
+// /extra/v2/invoices and voided-invoices, for a caller that sends
+// "Accept: application/protobuf" or "application/x-protobuf".
+// They hold the same data as the JSON answers.
+//
+// - Amounts, prices, quantities, line numbers, and dates are text, exactly as in the JSON:
+//   1.50 stays "1.50".
+// - An "optional" field that is not set is null in the JSON.
+// - A list has its own message. Not set, the JSON has null. Set with no items, the JSON has
+//   an empty list.
+// - invoice_line_items_array and account_info have no "optional" because they are always set.
+
+package promostandards.invoice.v100;
+
+// The answer of getInvoices.
+message GetInvoicesResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional InvoiceArray invoice_array = 2;
+}
+
+// The answer of getVoidedInvoices.
+message GetVoidedInvoicesResponse {
+  optional VoidedInvoiceArray voided_invoice_array = 1;
+  optional ServiceMessageArray service_message_array = 2;
+}
+
+message ServiceMessageArray {
+  repeated ServiceMessage service_message = 1;
+}
+
+message ServiceMessage {
+  int64 code = 1;
+  string description = 2;
+  // Information, Warning or Error.
+  string severity = 3;
+}
+
+message InvoiceArray {
+  repeated Invoice invoice = 1;
+}
+
+message Invoice {
+  string invoice_number = 1;
+  string invoice_type = 2;
+  string invoice_date = 3;
+  optional string purchase_order_number = 4;
+  optional string purchase_order_version = 5;
+  optional Party bill_to = 6;
+  optional Party sold_to = 7;
+  optional string invoice_comments = 8;
+  optional string payment_terms = 9;
+  string payment_due_date = 10;
+  string currency = 11;
+  optional string fob = 12;
+  string sales_amount = 13;
+  string shipping_amount = 14;
+  string handling_amount = 15;
+  string tax_amount = 16;
+  string invoice_amount = 17;
+  string advance_payment_amount = 18;
+  string invoice_amount_due = 19;
+  optional string invoice_document_url = 20;
+  InvoiceLineItemsArray invoice_line_items_array = 21;
+  optional SalesOrderNumbersArray sales_order_numbers_array = 22;
+  optional TaxArray tax_array = 23;
+  optional string invoice_payment_url = 24;
+}
+
+message Party {
+  AccountInfo account_info = 1;
+}
+
+message AccountInfo {
+  optional string account_name = 1;
+  optional string account_number = 2;
+  optional string attention_to = 3;
+  optional string address1 = 4;
+  optional string address2 = 5;
+  optional string address3 = 6;
+  optional string city = 7;
+  optional string region = 8;
+  optional string postal_code = 9;
+  optional string country = 10;
+  optional string email = 11;
+  optional string phone = 12;
+}
+
+message InvoiceLineItemsArray {
+  repeated InvoiceLineItem invoice_line_item = 1;
+}
+
+message InvoiceLineItem {
+  optional string invoice_line_item_number = 1;
+  optional string product_id = 2;
+  optional string part_id = 3;
+  optional string charge_id = 4;
+  optional string purchase_order_line_item_number = 5;
+  optional string ordered_quantity = 6;
+  string invoice_quantity = 7;
+  optional string back_ordered_quantity = 8;
+  string quantity_uom = 9;
+  string line_item_description = 10;
+  string unit_price = 11;
+  optional string discount_amount = 12;
+  string extended_price = 13;
+  optional string distributor_product_id = 14;
+  optional string distributor_part_id = 15;
+}
+
+message SalesOrderNumbersArray {
+  repeated SalesOrderNumber sales_order_number = 1;
+}
+
+message SalesOrderNumber {
+  string sales_order_number = 1;
+}
+
+message TaxArray {
+  repeated Tax tax = 1;
+}
+
+message Tax {
+  string tax_type = 1;
+  string tax_jurisdiction = 2;
+  string tax_amount = 3;
+}
+
+message VoidedInvoiceArray {
+  repeated VoidedInvoice voided_invoice = 1;
+}
+
+message VoidedInvoice {
+  string invoice_number = 1;
+  string void_date = 2;
+}

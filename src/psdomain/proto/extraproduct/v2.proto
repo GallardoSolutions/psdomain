@@ -1,0 +1,195 @@
+syntax = "proto3";
+
+package psrestful.extra.v2;
+
+import "proto/extraproduct/v1.proto";
+import "proto/media/v110.proto";
+import "proto/product/v200.proto";
+
+// The answer of GET /extra/v2/products/{extra_id}.
+// An expansion that was not asked for, or that failed, is not set.
+// One that answered with nothing is set and empty.
+message ExtraProduct {
+  // The supplier's product, whichever version the supplier answered in.
+  product.Product product = 1;
+  // The minimum advertised prices (MAP) of the product's parts.
+  repeated psrestful.extra.v1.MapPrice map_prices = 2;
+  int64 extra_id = 3;
+  string supplier_code = 4;
+  optional string main_category = 5;
+  optional string status = 6;
+  optional NormalizedSubcategory normalized_subcategory = 7;
+  repeated psrestful.extra.v1.DecorationCapability decoration_capabilities = 8;
+  // Whether the shop asked about has imported the product. Not set without a shop.
+  optional bool synced = 9;
+
+  // The expansions.
+  optional psrestful.extra.v1.Classifications classifications = 10;
+  optional media.GetMediaContentResponse medias = 11;
+  optional psrestful.extra.v1.Inventory inventory = 12;
+  optional CombinedPpc combined_ppc = 13;
+}
+
+message NormalizedSubcategory {
+  int64 id = 1;
+  string name = 2;
+  string slug = 3;
+  NormalizedCategory category = 4;
+}
+
+message NormalizedCategory {
+  int64 id = 1;
+  string name = 2;
+  string slug = 3;
+}
+
+// The List, Net and Customer prices of a product in one answer:
+// GET /extra/v2/products/{extra_id}/ppcs, and combined_ppc of the product.
+// Every price, ratio, size and date is text, exactly as in the JSON.
+// A field that is not set is null in the JSON, which is not the same as "0".
+message CombinedPpc {
+  optional PartArray part_array = 1;
+  optional LocationArray location_array = 2;
+  optional string product_id = 3;
+  string currency = 4;
+  optional FobArray fob_array = 5;
+  // The price calls that failed. Without any, the JSON has null.
+  repeated CombinedPpcError errors = 6;
+}
+
+message CombinedPpcError {
+  // List, Net or Customer.
+  string price_type = 1;
+  // Blank or Decorated.
+  string configuration_type = 2;
+  // The supplier's own error code. Not set when the call failed without one.
+  optional int64 code = 3;
+  string description = 4;
+}
+
+message PartArray {
+  repeated Part part = 1;
+}
+
+message Part {
+  string part_id = 1;
+  optional string part_description = 2;
+  optional PartPriceArray part_price_array = 3;
+  int64 part_group = 4;
+  optional int64 next_part_group = 5;
+  bool part_group_required = 6;
+  optional string part_group_description = 7;
+  string ratio = 8;
+  optional bool default_part = 9;
+  optional LocationIdArray location_id_array = 10;
+}
+
+message PartPriceArray {
+  repeated PartPrice part_price = 1;
+}
+
+// A price type that was not asked for, or that failed, has its price not set.
+message PartPrice {
+  int64 min_quantity = 1;
+  optional string discount_code = 2;
+  optional string list_price = 3;
+  optional string net_price = 4;
+  optional string customer_price = 5;
+  string price_uom = 6;
+  optional string price_effective_date = 7;
+  optional string price_expiry_date = 8;
+}
+
+message LocationIdArray {
+  repeated LocationId location_id = 1;
+}
+
+message LocationId {
+  int64 location_id = 1;
+}
+
+message LocationArray {
+  repeated Location location = 1;
+}
+
+message Location {
+  int64 location_id = 1;
+  optional string location_name = 2;
+  optional DecorationArray decoration_array = 3;
+  int64 decorations_included = 4;
+  bool default_location = 5;
+  int64 max_decoration = 6;
+  int64 min_decoration = 7;
+  optional int64 location_rank = 8;
+}
+
+message DecorationArray {
+  repeated Decoration decoration = 1;
+}
+
+message Decoration {
+  int64 decoration_id = 1;
+  string decoration_name = 2;
+  string decoration_geometry = 3;
+  optional string decoration_height = 4;
+  optional string decoration_width = 5;
+  optional string decoration_diameter = 6;
+  string decoration_uom = 7;
+  optional bool allow_sub_for_default_location = 8;
+  optional bool allow_sub_for_default_method = 9;
+  optional int64 item_part_quantity_ltm = 10;
+  optional ChargeArray charge_array = 11;
+  optional int64 decoration_units_included = 12;
+  optional string decoration_units_included_uom = 13;
+  optional int64 decoration_units_max = 14;
+  optional bool default_decoration = 15;
+  optional int64 lead_time = 16;
+  optional int64 rush_lead_time = 17;
+}
+
+message ChargeArray {
+  repeated Charge charge = 1;
+}
+
+message Charge {
+  int64 charge_id = 1;
+  string charge_name = 2;
+  string charge_type = 3;
+  string charge_description = 4;
+  optional ChargePriceArray charge_price_array = 5;
+  optional bool charges_applies_ltm = 6;
+  optional int64 charges_per_location = 7;
+  optional int64 charges_per_color = 8;
+}
+
+message ChargePriceArray {
+  repeated ChargePrice charge_price = 1;
+}
+
+// A price type that was not asked for, or that failed, has its prices not set.
+// So does a repeat price the supplier did not send.
+message ChargePrice {
+  int64 x_min_qty = 1;
+  string x_uom = 2;
+  int64 y_min_qty = 3;
+  string y_uom = 4;
+  optional string list_price = 5;
+  optional string net_price = 6;
+  optional string customer_price = 7;
+  optional string discount_code = 8;
+  optional string repeat_list_price = 9;
+  optional string repeat_net_price = 10;
+  optional string repeat_customer_price = 11;
+  optional string repeat_discount_code = 12;
+  optional string price_effective_date = 13;
+  optional string price_expiry_date = 14;
+}
+
+message FobArray {
+  repeated Fob fob = 1;
+}
+
+message Fob {
+  string fob_id = 1;
+  optional string fob_postal_code = 2;
+}

@@ -1,0 +1,298 @@
+syntax = "proto3";
+
+// The answers of the 12 PromoStandards Company Data 1.0.0 routes of the PSRESTful API,
+// /v1.0.0/suppliers/{supplier_code}/company-data and the routes under it, for a caller that
+// sends "Accept: application/protobuf" or "application/x-protobuf".
+// They hold the same data as the JSON answers. Errors are always JSON.
+//
+// - Surcharges, discounts, and dates are text, exactly as in the JSON: 2.50 stays "2.50".
+// - An "optional" field that is not set is null in the JSON. A surcharge that is not set is one
+//   the supplier did not send. It does not mean 0.
+// - A list has its own message. Not set, the JSON has null. Set with no items, the JSON has
+//   an empty list.
+// - CompanyData.contact and PhysicalLocation.address have no "optional" because they are
+//   always set.
+
+package promostandards.companydata.v100;
+
+// getCompanyData
+message GetCompanyDataResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional CompanyData company_data = 2;
+}
+
+// getContacts
+message GetContactsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional ContactArray contact_array = 2;
+}
+
+// getPhysicalLocations
+message GetPhysicalLocationsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional PhysicalLocationArray physical_location_array = 2;
+}
+
+// getShippingMethods
+message GetShippingMethodsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional ShippingMethodArray shipping_method_array = 2;
+}
+
+// getAvailablePromoStandardsServices
+message GetAvailablePromoStandardsServicesResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional PromoStandardsServiceArray promo_standards_service_array = 2;
+}
+
+// getPromoStandardsServiceDetails
+message GetPromoStandardsServiceDetailsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional PromoStandardsServiceDetailArray promo_standards_service_detail_array = 2;
+}
+
+// getServiceMethods
+message GetServiceMethodsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional ServiceMethodArray service_method_array = 2;
+}
+
+// getPaymentMethods
+message GetPaymentMethodsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional PaymentMethodArray payment_method_array = 2;
+}
+
+// getPaymentTerms
+message GetPaymentTermsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional PaymentTermsArray payment_terms_array = 2;
+}
+
+// getPolicies
+message GetPoliciesResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional PolicyArray policy_array = 2;
+}
+
+// getCertifications
+message GetCertificationsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional CertificationArray certification_array = 2;
+}
+
+// getBusinessCharacteristics
+message GetBusinessCharacteristicsResponse {
+  optional ServiceMessageArray service_message_array = 1;
+  optional BusinessCharacteristicArray business_characteristic_array = 2;
+}
+
+message ServiceMessageArray {
+  repeated ServiceMessage service_message = 1;
+}
+
+message ServiceMessage {
+  int64 code = 1;
+  string description = 2;
+  // Information, Warning or Error.
+  string severity = 3;
+}
+
+message CompanyData {
+  string name = 1;
+  optional string website = 2;
+  optional string logo_url = 3;
+  Contact contact = 4;
+  optional IdentifierArray identifier_array = 5;
+  optional BusinessLineArray business_line_array = 6;
+}
+
+message BusinessLineArray {
+  repeated BusinessLine business_line = 1;
+}
+
+message BusinessLine {
+  string business_line_id = 1;
+  string name = 2;
+  optional string website = 3;
+  optional string logo_url = 4;
+  optional Contact contact = 5;
+  optional IdentifierArray identifier_array = 6;
+  optional BrandArray brand_array = 7;
+}
+
+message BrandArray {
+  repeated Brand brand = 1;
+}
+
+message Brand {
+  string brand_id = 1;
+  string brand_name = 2;
+  optional string brand_logo_url = 3;
+}
+
+message IdentifierArray {
+  repeated Identifier identifier = 1;
+}
+
+message Identifier {
+  string identifier_type = 1;
+  string identifier_number = 2;
+  optional string country = 3;
+  optional string start_date = 4;
+  optional string expiry_date = 5;
+}
+
+message ContactArray {
+  repeated Contact contact = 1;
+}
+
+message Contact {
+  string contact_name = 1;
+  optional string contact_department = 2;
+  optional string contact_role = 3;
+  optional string contact_title = 4;
+  optional string physical_location_id = 5;
+  optional string business_line_id = 6;
+  optional PhoneArray phone_array = 7;
+  optional string email = 8;
+}
+
+message PhoneArray {
+  repeated Phone phone = 1;
+}
+
+message Phone {
+  string phone_type = 1;
+  string phone_number = 2;
+  optional string phone_extension = 3;
+}
+
+message PhysicalLocationArray {
+  repeated PhysicalLocation physical_location = 1;
+}
+
+message PhysicalLocation {
+  string physical_location_id = 1;
+  Address address = 2;
+  optional string fob_id = 3;
+  optional string inventory_location_id = 4;
+  optional string business_line_id = 5;
+  optional string default_shipping_method_id = 6;
+}
+
+message Address {
+  string address_name = 1;
+  optional string attention_to = 2;
+  string address1 = 3;
+  optional string address2 = 4;
+  optional string address3 = 5;
+  string city = 6;
+  string region = 7;
+  string postal_code = 8;
+  optional string country = 9;
+}
+
+message ShippingMethodArray {
+  repeated ShippingMethod shipping_method = 1;
+}
+
+message ShippingMethod {
+  string shipping_method_id = 1;
+  string shipping_method_name = 2;
+  optional bool is_default_shipping_method = 3;
+  optional string shipping_method_carrier = 4;
+  optional string shipping_method_service = 5;
+  optional string shipping_account_type = 6;
+  optional PhysicalLocationIdArray physical_location_id_array = 7;
+}
+
+message PhysicalLocationIdArray {
+  repeated string physical_location_id = 1;
+}
+
+message PromoStandardsServiceArray {
+  repeated PromoStandardsService promo_standards_service = 1;
+}
+
+message PromoStandardsService {
+  string promo_standards_service_type = 1;
+  string ws_version = 2;
+}
+
+message PromoStandardsServiceDetailArray {
+  repeated PromoStandardsServiceDetail promo_standards_service_detail = 1;
+}
+
+message PromoStandardsServiceDetail {
+  string promo_standards_service_type = 1;
+  string ws_version = 2;
+  string endpoint_url = 3;
+  optional string wsdl_url = 4;
+  string environment = 5;
+  optional string country = 6;
+}
+
+message ServiceMethodArray {
+  repeated string service_method = 1;
+}
+
+message PaymentMethodArray {
+  repeated PaymentMethod payment_method = 1;
+}
+
+message PaymentMethod {
+  string payment_method_type = 1;
+  string payment_method_name = 2;
+  optional string payment_method_description = 3;
+  optional string payment_method_surcharge = 4;
+}
+
+message PaymentTermsArray {
+  repeated PaymentTerms payment_terms = 1;
+}
+
+message PaymentTerms {
+  string payment_terms_name = 1;
+  optional string payment_terms_anchor = 2;
+  optional int64 payment_due_days = 3;
+  optional string payment_discount = 4;
+  optional int64 payment_discount_days = 5;
+}
+
+message PolicyArray {
+  repeated Policy policy = 1;
+}
+
+message Policy {
+  string policy_category = 1;
+  string policy_name = 2;
+  string policy_description = 3;
+  optional string start_date = 4;
+  optional string expiry_date = 5;
+}
+
+message CertificationArray {
+  repeated Certification certification = 1;
+}
+
+message Certification {
+  string certification_category = 1;
+  string certification_name = 2;
+  optional string certification_number = 3;
+  optional string start_date = 4;
+  optional string expiry_date = 5;
+  optional string certification_description = 6;
+  optional string certification_url = 7;
+  optional string certification_body_url = 8;
+}
+
+message BusinessCharacteristicArray {
+  repeated BusinessCharacteristic business_characteristic = 1;
+}
+
+message BusinessCharacteristic {
+  string business_characteristic_category = 1;
+  string business_characteristic_name = 2;
+  optional string business_characteristic_description = 3;
+}

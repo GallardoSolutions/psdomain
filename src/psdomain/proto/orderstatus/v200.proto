@@ -1,0 +1,174 @@
+syntax = "proto3";
+
+// The answers of the PromoStandards Order Status 2.0.0 routes of the PSRESTful API,
+// for a caller that sends "Accept: application/protobuf" or "application/x-protobuf".
+// They hold the same data as the JSON answers.
+//
+// - Quantities and dates are text, exactly as in the JSON: 1.50 stays "1.50", and a date
+//   without a time zone has none here either.
+// - An "optional" field that is not set is null in the JSON.
+// - A list has its own message. Not set, the JSON has null. Set with no items, the JSON has
+//   an empty list.
+// - order_status_detail_array, quantity_ordered, and contact_details have no "optional"
+//   because they are always set.
+
+package promostandards.orderstatus.v200;
+
+message GetOrderStatusResponse {
+  optional OrderStatusArray order_status_array = 1;
+  optional ServiceMessageArray service_message_array = 2;
+}
+
+message GetIssueResponse {
+  optional IssueArray issue_array = 1;
+  optional ServiceMessageArray service_message_array = 2;
+}
+
+message GetServiceMethodsResponse {
+  optional ServiceMethodArray service_method_array = 1;
+  optional ServiceMessageArray service_message_array = 2;
+}
+
+message ServiceMethodArray {
+  repeated string service_method = 1;
+}
+
+message ServiceMessageArray {
+  repeated ServiceMessage service_message = 1;
+}
+
+message ServiceMessage {
+  int64 code = 1;
+  string description = 2;
+  // Information, Warning or Error.
+  string severity = 3;
+}
+
+message OrderStatusArray {
+  repeated OrderStatus order_status = 1;
+}
+
+message OrderStatus {
+  string purchase_order_number = 1;
+  OrderStatusDetailArray order_status_detail_array = 2;
+  optional string audit_url = 3;
+}
+
+message OrderStatusDetailArray {
+  repeated OrderStatusDetail order_status_detail = 1;
+}
+
+message OrderStatusDetail {
+  string sales_order_number = 1;
+  string status = 2;
+  optional string issue_category = 3;
+  optional string expected_ship_date = 4;
+  optional string expected_delivery_date = 5;
+  optional string additional_explanation = 6;
+  optional string quality_proof_url = 7;
+  optional ContactArray order_contact_array = 8;
+  optional ProductArray product_array = 9;
+  optional IssueArray issue_array = 10;
+  string valid_timestamp = 11;
+}
+
+message ProductArray {
+  repeated Product product = 1;
+}
+
+message Product {
+  string product_id = 1;
+  optional string part_id = 2;
+  string sales_order_line_number = 3;
+  optional string purchase_order_line_number = 4;
+  Quantity quantity_ordered = 5;
+  optional Quantity quantity_shipped = 6;
+  optional string issue_category = 7;
+  string status = 8;
+}
+
+message Quantity {
+  string value = 1;
+  string uom = 2;
+}
+
+message ContactArray {
+  repeated Contact contact = 1;
+}
+
+message Contact {
+  optional string account_name = 1;
+  optional string account_number = 2;
+  string contact_type = 3;
+  ContactDetails contact_details = 4;
+}
+
+message ContactDetails {
+  optional string attention_to = 1;
+  optional string company_name = 2;
+  optional string address1 = 3;
+  optional string address2 = 4;
+  optional string address3 = 5;
+  optional string city = 6;
+  optional string region = 7;
+  optional string postal_code = 8;
+  optional string country = 9;
+  optional string email = 10;
+  optional string phone = 11;
+  optional string comments = 12;
+}
+
+message IssueArray {
+  repeated Issue issue = 1;
+}
+
+message Issue {
+  optional string issue_id = 1;
+  string issue_status = 2;
+  string issue_category = 3;
+  optional string issue_name = 4;
+  bool urgent_response_required = 5;
+  optional string issue_description = 6;
+  optional string response_required_by = 7;
+  optional string issue_resolution_url = 8;
+  optional ResolutionArray resolution_array = 9;
+  optional string issue_blocking_status = 10;
+  optional ContactArray contact_array = 11;
+  optional string product_id = 12;
+  optional string part_id = 13;
+}
+
+message ResolutionArray {
+  repeated Resolution resolution = 1;
+}
+
+message Resolution {
+  string resolution_id = 1;
+  string resolution_name = 2;
+  string resolution_description = 3;
+  optional ParameterArray parameter_array = 4;
+}
+
+message ParameterArray {
+  repeated Parameter parameter = 1;
+}
+
+message Parameter {
+  string parameter_id = 1;
+  string name = 2;
+  optional string type = 3;
+  optional int64 display_order = 4;
+  bool required = 5;
+  optional int64 length = 6;
+  optional string pspo_field_name = 7;
+  optional string pspo_version = 8;
+  optional ValidResponseArray valid_response_array = 9;
+}
+
+message ValidResponseArray {
+  repeated ValidResponse valid_response_to = 1;
+}
+
+message ValidResponse {
+  string value = 1;
+}
