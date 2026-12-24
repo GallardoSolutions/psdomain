@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+// The answers of the PromoStandards Order Shipment Notification 1.0.0 route of the PSRESTful API,
+// for a caller that sends "Accept: application/protobuf" or "application/x-protobuf".
+// They hold the same data as the JSON answers.
+//
+// - Sizes, weights, and quantities are numbers, as in the JSON.
+// - Dates are text, exactly as in the JSON. A date without a time zone has none here either.
+// - An "optional" field that is not set is null in the JSON.
+// - A list has its own message. Not set, the JSON has null. Set with no items, the JSON has
+//   an empty list.
+// - shipment_location_array, ship_from_address, and ship_to_address have no "optional"
+//   because they are always set.
+
+package promostandards.osn.v100;
+
+message GetOrderShipmentNotificationResponse {
+  optional OrderShipmentNotificationArray order_shipment_notification_array = 1;
+  optional ErrorMessage error_message = 2;
+}
+
+message ErrorMessage {
+  int64 code = 1;
+  string description = 2;
+}
+
+message OrderShipmentNotificationArray {
+  repeated OrderShipmentNotification order_shipment_notification = 1;
+}
+
+message OrderShipmentNotification {
+  string purchase_order_number = 1;
+  bool complete = 2;
+  optional SalesOrderArray sales_order_array = 3;
+}
+
+message SalesOrderArray {
+  repeated SalesOrder sales_order = 1;
+}
+
+message SalesOrder {
+  string sales_order_number = 1;
+  bool complete = 2;
+  ShipmentLocationArray shipment_location_array = 3;
+}
+
+message ShipmentLocationArray {
+  repeated ShipmentLocation shipment_location = 1;
+}
+
+message ShipmentLocation {
+  optional int64 id = 1;
+  bool complete = 2;
+  Address ship_from_address = 3;
+  Address ship_to_address = 4;
+  optional string shipment_destination_type = 5;
+  optional PackageArray package_array = 6;
+}
+
+message Address {
+  optional string address1 = 1;
+  optional string address2 = 2;
+  optional string address3 = 3;
+  optional string address4 = 4;
+  optional string city = 5;
+  optional string region = 6;
+  optional string postal_code = 7;
+  optional string country = 8;
+}
+
+message PackageArray {
+  repeated Package package = 1;
+}
+
+message Package {
+  optional int64 id = 1;
+  optional string tracking_number = 2;
+  optional string shipment_date = 3;
+  optional string dim_uom = 4;
+  optional double length = 5;
+  optional double width = 6;
+  optional double height = 7;
+  optional string weight_uom = 8;
+  optional double weight = 9;
+  optional string carrier = 10;
+  optional string shipment_method = 11;
+  optional string shipping_account = 12;
+  optional string shipment_terms = 13;
+  optional ItemArray item_array = 14;
+}
+
+message ItemArray {
+  repeated Item item = 1;
+}
+
+message Item {
+  optional string supplier_product_id = 1;
+  optional string supplier_part_id = 2;
+  optional string distributor_product_id = 3;
+  optional string distributor_part_id = 4;
+  optional int64 purchase_order_line_number = 5;
+  optional double quantity = 6;
+}

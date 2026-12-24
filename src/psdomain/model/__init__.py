@@ -58,6 +58,9 @@ from .inventory.v_1_2_1 import InventoryLevelsResponseV121
 from .order_status.v_1_0_0 import OrderStatusDetailsResponse, QueryType, OrderStatusTypesResponse
 from .order_status.v_2_0_0 import GetServiceMethodsResponseV200, GetIssueResponseV200, GetOrderStatusResponseV200
 
+# Product details of the PSRESTful API
+from .extra_product import CombinedPPC, ExtraProductV1, ExtraProductV2
+
 ProductDateModifiedResponse = ProductDateModifiedResponseLatest | ProductDateModifiedResponseV100 | \
                               ProductDateModifiedResponseV200
 ProductCloseOutResponse = ProductCloseOutResponseLatest | ProductCloseOutResponseV100 | ProductCloseOutResponseV200
@@ -79,6 +82,8 @@ __all__ = [
     'ProductV100', 'ProductResponseV100', 'InventoryLevelsResponse', 'InventoryLevelsResponseV121',
     'GetServiceMethodsResponseV200', 'GetIssueResponseV200', 'GetOrderStatusResponseV200',
     'GetProductSellableResponseV100', 'GetProductSellableResponseV200', 'ServiceMessage',
+    # Product details of the PSRESTful API
+    'CombinedPPC', 'ExtraProductV1', 'ExtraProductV2',
     # Company Data models
     'CDAddress', 'CDPhone', 'CDContact', 'Identifier', 'Brand', 'BusinessLine', 'CompanyData',
     'BusinessCharacteristic', 'Certification', 'PaymentMethod', 'PaymentTerms', 'PhysicalLocation',

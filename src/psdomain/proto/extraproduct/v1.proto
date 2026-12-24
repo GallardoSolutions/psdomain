@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package psrestful.extra.v1;
+
+import "proto/inventory/v121.proto";
+import "proto/inventory/v200.proto";
+import "proto/media/v110.proto";
+import "proto/ppc/v100.proto";
+import "proto/product/v200.proto";
+
+// The answer of GET /extra/v1/products/{extra_id}.
+// An expansion that was not asked for, or that failed, is not set.
+// One that answered with nothing is set and empty.
+message ExtraProduct {
+  // The supplier's product, whichever version the supplier answered in.
+  product.Product product = 1;
+  // The minimum advertised prices (MAP) of the product's parts.
+  repeated MapPrice map_prices = 2;
+  int64 extra_id = 3;
+  string supplier_code = 4;
+  optional string main_category = 5;
+  optional string status = 6;
+  optional int64 brand_id = 7;
+  optional string brand_name = 8;
+  repeated DecorationCapability decoration_capabilities = 9;
+  // Whether the shop asked about has imported the product. Not set without a shop.
+  optional bool synced = 10;
+
+  // The expansions.
+  optional Classifications classifications = 11;
+  optional media.GetMediaContentResponse medias = 12;
+  optional Inventory inventory = 13;
+  optional ppc.GetConfigurationAndPricingResponse list_decorated_ppc = 14;
+  optional ppc.GetConfigurationAndPricingResponse list_blank_ppc = 15;
+  optional ppc.GetConfigurationAndPricingResponse net_decorated_ppc = 16;
+  optional ppc.GetConfigurationAndPricingResponse net_blank_ppc = 17;
+  optional ppc.GetConfigurationAndPricingResponse customer_blank_ppc = 18;
+  optional ppc.GetConfigurationAndPricingResponse customer_decorated_ppc = 19;
+}
+
+message MapPrice {
+  string part_id = 1;
+  // The decimal as text, exactly as in the JSON.
+  string price = 2;
+}
+
+message DecorationCapability {
+  string slug = 1;
+  string name = 2;
+  string source = 3;
+  string source_name = 4;
+  optional double confidence = 5;
+}
+
+message Classifications {
+  int64 id = 1;
+  string name = 2;
+  // The decimal as text, exactly as in the JSON.
+  optional string list_price = 3;
+  optional ShopifyCategory shopify = 4;
+  optional GoogleCategory google = 5;
+}
+
+message ShopifyCategory {
+  string id = 1;
+  string name = 2;
+}
+
+message GoogleCategory {
+  int64 id = 1;
+  string name = 2;
+}
+
+// The supplier's inventory, in the form of the version it answered in.
+message Inventory {
+  oneof answer {
+    // Inventory 2.0.0.
+    inventory.GetInventoryLevelsResponse v200 = 1;
+    // Inventory 1.2.1, and 1.0.0, which has the same form.
+    inventory.GetInventoryLevelsResponseV121 v121 = 2;
+  }
+}
