@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package product;
+
+option go_package = "promostandardsgateway/proto/product";
+
+import "proto/inventory/shared.proto";
+
+// REST-only aggregated views derived from GetProductSellable.
+//
+// These messages are served by the psrestful REST API — the
+// /sellables and /sellable-product-ids endpoints — which reshape a single
+// cached GetProductSellableResponse into lighter payloads. They are NOT part
+// of the PromoStandards SOAP/gRPC service contract: there are deliberately no
+// RPCs for them. They exist only so the REST responses have a protobuf
+// representation alongside JSON.
+//
+// `count` is intentionally omitted: it always equals the number of products /
+// ids and is recomputed on decode.
+
+// SlimProduct is one product grouped with its part ids (variants).
+message SlimProduct {
+  string product_id = 1;
+  repeated string variants = 2;
+  // Number of distinct variants; 1 when the product has no parts.
+  int32 no_variants = 3;
+}
+
+// SellableFastResponse is the /sellables payload: products grouped with their
+// variants.
+message SellableFastResponse {
+  repeated SlimProduct products = 1;
+  repeated inventory.ServiceMessage service_messages = 2;
+}
+
+// SellableProductIdsResponse is the /sellable-product-ids payload: the distinct
+// product ids only.
+message SellableProductIdsResponse {
+  repeated string product_ids = 1;
+  repeated inventory.ServiceMessage service_messages = 2;
+}

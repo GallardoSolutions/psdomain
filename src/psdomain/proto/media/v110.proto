@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package media;
+
+option go_package = "promostandardsgateway/proto/media";
+
+import "google/protobuf/timestamp.proto";
+import "proto/inventory/shared.proto";
+
+// MediaService provides methods for retrieving media content data
+service MediaService {
+  // GetMediaContent retrieves media content for a product
+  rpc GetMediaContent(GetMediaContentRequest) returns (GetMediaContentResponse);
+  // GetMediaDateModified retrieves products/parts with modified media since a timestamp
+  rpc GetMediaDateModified(GetMediaDateModifiedRequest) returns (GetMediaDateModifiedResponse);
+}
+
+// ============================================================
+// Request/Response Messages
+// ============================================================
+
+// GetMediaContentRequest contains parameters for retrieving media content
+message GetMediaContentRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  optional string culture_name = 4;      // Optional: language culture (defaults to en-US)
+  string media_type = 5;                 // Required: Image, Video, Audio, Document
+  string product_id = 6;                 // Required
+  optional string part_id = 7;
+  optional int32 class_type = 8;
+}
+
+// GetMediaContentResponse contains the media content data
+message GetMediaContentResponse {
+  repeated MediaContent media_content = 1;
+  ErrorMessage error_message = 2;
+}
+
+// GetMediaDateModifiedRequest contains parameters for retrieving modified media
+message GetMediaDateModifiedRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  optional string culture_name = 4;                  // Optional: language culture
+  google.protobuf.Timestamp change_timestamp = 5;   // Required: UTC timestamp
+}
+
+// GetMediaDateModifiedResponse contains the modified media list (grouped by product)
+message GetMediaDateModifiedResponse {
+  repeated MediaGroup media = 1;
+  ErrorMessage error_message = 2;
+}
+
+// ============================================================
+// Error Message
+// ============================================================
+
+// ErrorMessage represents an error from the API
+message ErrorMessage {
+  int32 code = 1;
+  string description = 2;
+}
+
+// ============================================================
+// Media Content Types
+// ============================================================
+
+// MediaContent represents a media content item
+message MediaContent {
+  string product_id = 1;
+  optional string part_id = 2;
+  string url = 3;
+  string media_type = 4;                    // Image, Video, Audio, Document
+  repeated ClassType class_types = 5;
+  optional double file_size = 6;
+  optional double width = 7;
+  optional double height = 8;
+  optional int32 dpi = 9;
+  optional string color = 10;
+  repeated Decoration decorations = 11;
+  repeated Location locations = 12;
+  optional int64 decoration_id = 13;        // Deprecated, use decorations
+  optional string description = 14;
+  bool single_part = 15;
+  optional google.protobuf.Timestamp change_timestamp = 16;
+}
+
+// MediaGroup represents a grouped product with its parts (for GetMediaDateModified)
+message MediaGroup {
+  string product_id = 1;
+  repeated string part_ids = 2;
+}
+
+// ============================================================
+// Supporting Types
+// ============================================================
+
+// ClassType represents a media classification type
+message ClassType {
+  int32 class_type_id = 1;
+  string class_type_name = 2;
+}
+
+// Decoration represents a decoration associated with media
+message Decoration {
+  int64 decoration_id = 1;
+  string decoration_name = 2;
+}
+
+// Location represents a location associated with media
+message Location {
+  int64 location_id = 1;
+  string location_name = 2;
+}

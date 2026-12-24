@@ -1,0 +1,277 @@
+syntax = "proto3";
+
+package product;
+
+option go_package = "promostandardsgateway/proto/product";
+
+import "google/protobuf/timestamp.proto";
+import "proto/inventory/shared.proto";
+
+// NOTE: The v1.0.0 RPCs are defined in ProductService (v200.proto)
+// This file contains only the message definitions for v1.0.0
+
+// ============================================================
+// v1.0.0 Request/Response Messages
+// ============================================================
+
+// ErrorMessage represents an error from v1.0.0 API (no severity field)
+message ErrorMessage {
+  int32 code = 1;
+  string description = 2;
+}
+
+// GetProductRequestV100 contains parameters for retrieving product data (v1.0.0)
+message GetProductRequestV100 {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  string localization_country = 4;   // Required: ISO 3166-1 Alpha 2
+  string localization_language = 5;  // Required: ISO 639-1 Alpha 2
+  string product_id = 6;
+  optional string part_id = 7;
+  optional string color_name = 8;
+  repeated ApparelSizeV100 apparel_sizes = 9;
+}
+
+// GetProductResponseV100 contains the product data (v1.0.0)
+message GetProductResponseV100 {
+  ProductV100 product = 1;
+  ErrorMessage error_message = 2;
+}
+
+// GetProductCloseOutRequestV100 contains parameters for retrieving closeout products (v1.0.0)
+message GetProductCloseOutRequestV100 {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+// GetProductCloseOutResponseV100 contains the closeout products list (v1.0.0)
+message GetProductCloseOutResponseV100 {
+  repeated ProductGroupV100 products = 1;
+  ErrorMessage error_message = 2;
+}
+
+// GetProductSellableRequestV100 contains parameters for retrieving sellable products (v1.0.0)
+// Note: v1.0.0 doesn't have localizationCountry, localizationLanguage, lineName
+message GetProductSellableRequestV100 {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  optional string product_id = 4;
+  optional string part_id = 5;
+  bool is_sellable = 6;  // Required
+}
+
+// GetProductSellableResponseV100 contains the sellable products list (v1.0.0)
+message GetProductSellableResponseV100 {
+  repeated ProductGroupV100 products = 1;
+  ErrorMessage error_message = 2;
+}
+
+// GetProductDateModifiedRequestV100 contains parameters for retrieving modified products (v1.0.0)
+message GetProductDateModifiedRequestV100 {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  google.protobuf.Timestamp change_timestamp = 4;  // Required: UTC timestamp
+}
+
+// GetProductDateModifiedResponseV100 contains the modified products list (v1.0.0)
+message GetProductDateModifiedResponseV100 {
+  repeated ProductGroupV100 products = 1;
+  ErrorMessage error_message = 2;
+}
+
+// ProductGroupV100 represents a grouped product with its parts (v1.0.0)
+// Used by CloseOut, Sellable, DateModified responses
+message ProductGroupV100 {
+  string product_id = 1;
+  repeated string part_ids = 2;
+}
+
+// ============================================================
+// Product Data Types (v1.0.0)
+// ============================================================
+
+// ProductV100 represents complete product information (v1.0.0)
+message ProductV100 {
+  string product_id = 1;
+  string product_name = 2;
+  repeated string descriptions = 3;
+  optional google.protobuf.Timestamp price_expires_date = 4;
+  repeated ProductMarketingPointV100 marketing_points = 5;
+  repeated ProductKeywordV100 keywords = 6;
+  optional string product_brand = 7;
+  optional bool export = 8;
+  repeated ProductCategoryV100 categories = 9;
+  repeated RelatedProductV100 related_products = 10;
+  optional string primary_image_url = 11;
+  repeated ProductPriceV100 prices = 12;  // The first price group that has prices, without its name or currency; all the groups are in price_groups
+  optional bool compliance_info_available = 13;
+  repeated ProductPartV100 parts = 14;
+  google.protobuf.Timestamp last_change_date = 15;
+  google.protobuf.Timestamp creation_date = 16;
+  optional google.protobuf.Timestamp end_date = 17;
+  optional google.protobuf.Timestamp effective_date = 18;
+  optional bool is_caution = 19;
+  optional string caution_comment = 20;
+  optional bool is_closeout = 21;
+  optional string line_name = 22;
+  repeated ProductPriceGroupV100 price_groups = 23;
+  optional int32 unspsc_commodity_code = 24;
+  repeated LocationDecorationV100 location_decorations = 25;
+  optional string default_setup_charge = 26;
+  optional string default_run_charge = 27;
+  optional string imprint_size = 28;
+  repeated FobPointV100 fob_points = 29;
+  optional string website_url = 30;
+}
+
+// ApparelSizeV100 represents apparel sizing information (v1.0.0)
+message ApparelSizeV100 {
+  string apparel_style = 1;
+  string label_size = 2;
+  optional string custom_size = 3;
+}
+
+// ProductMarketingPointV100 represents a marketing point (v1.0.0)
+message ProductMarketingPointV100 {
+  optional string point_type = 1;
+  string point_copy = 2;
+}
+
+// ProductKeywordV100 represents a product keyword (v1.0.0)
+message ProductKeywordV100 {
+  string keyword = 1;
+}
+
+// ProductCategoryV100 represents a product category (v1.0.0)
+message ProductCategoryV100 {
+  string category = 1;
+  optional string sub_category = 2;
+}
+
+// RelatedProductV100 represents a related product (v1.0.0)
+message RelatedProductV100 {
+  string relation_type = 1;
+  string product_id = 2;
+  optional string part_id = 3;
+}
+
+// ProductPriceGroupV100 represents a group of prices with currency (v1.0.0)
+message ProductPriceGroupV100 {
+  repeated ProductPriceV100 prices = 1;
+  string group_name = 2;
+  string currency = 3;
+  optional string description = 4;
+}
+
+// ProductPriceV100 represents a price tier (v1.0.0)
+message ProductPriceV100 {
+  int32 quantity_min = 1;
+  optional int32 quantity_max = 2;
+  string price = 3;
+  optional string discount_code = 4;
+}
+
+// LocationDecorationV100 represents decoration location info (v1.0.0)
+message LocationDecorationV100 {
+  string location_name = 1;
+  optional int32 max_imprint_colors = 2;
+  string decoration_name = 3;
+  bool location_decoration_combo_default = 4;
+  bool price_includes = 5;
+}
+
+// FobPointV100 represents a shipping point (v1.0.0)
+message FobPointV100 {
+  string fob_id = 1;
+  string fob_city = 2;
+  string fob_state = 3;
+  string fob_postal_code = 4;
+  string fob_country = 5;
+}
+
+// ProductPartV100 represents a product variant/part (v1.0.0)
+message ProductPartV100 {
+  string part_id = 1;
+  optional ColorV100 primary_color = 2;
+  repeated string descriptions = 3;
+  optional string country_of_origin = 4;
+  repeated ColorV100 colors = 5;
+  optional string primary_material = 6;
+  repeated SpecificationV100 specifications = 7;
+  optional string shape = 8;
+  optional ApparelSizeV100 apparel_size = 9;
+  optional DimensionV100 dimension = 10;
+  optional int32 lead_time = 11;
+  optional string unspsc = 12;
+  optional string gtin = 13;
+  optional bool is_rush_service = 14;
+  repeated ProductPackageV100 product_packaging = 15;
+  repeated ShippingPackageV100 shipping_packaging = 16;
+  optional google.protobuf.Timestamp end_date = 17;
+  optional google.protobuf.Timestamp effective_date = 18;
+  optional bool is_closeout = 19;
+  optional bool is_caution = 20;
+  optional string caution_comment = 21;
+  optional string nmfc_code = 22;
+  optional string nmfc_description = 23;
+  optional string nmfc_number = 24;
+  optional bool is_on_demand = 25;
+  optional bool is_hazmat = 26;
+  optional string website_url = 27;
+}
+
+// ColorV100 represents a color with various specifications (v1.0.0)
+message ColorV100 {
+  optional string standard_color_name = 1;
+  optional string hex = 2;
+  optional string approximate_pms = 3;
+  string color_name = 4;
+}
+
+// SpecificationV100 represents a product specification (v1.0.0)
+message SpecificationV100 {
+  string specification_type = 1;
+  optional string specification_uom = 2;
+  string measurement_value = 3;
+}
+
+// DimensionV100 represents physical dimensions (v1.0.0)
+message DimensionV100 {
+  string dimension_uom = 1;
+  optional string depth = 2;
+  optional string height = 3;
+  optional string width = 4;
+  string weight_uom = 5;
+  optional string weight = 6;
+}
+
+// ProductPackageV100 represents product packaging info (v1.0.0)
+message ProductPackageV100 {
+  bool default = 1;
+  string package_type = 2;
+  optional string description = 3;
+  string quantity = 4;
+  string dimension_uom = 5;
+  optional string depth = 6;
+  optional string height = 7;
+  optional string width = 8;
+  string weight_uom = 9;
+  optional string weight = 10;
+}
+
+// ShippingPackageV100 represents shipping packaging info (v1.0.0)
+message ShippingPackageV100 {
+  string package_type = 1;
+  optional string description = 2;
+  string quantity = 3;
+  string dimension_uom = 4;
+  optional string depth = 5;
+  optional string height = 6;
+  optional string width = 7;
+  string weight_uom = 8;
+  optional string weight = 9;
+}

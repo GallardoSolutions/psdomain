@@ -36,6 +36,13 @@ from psdomain.model.product_data.common import (
     ProductMarketingPoint,
     ProductMarketingPointArray,
     ProductPrice,
+    ProductPriceArray,
+    ProductPriceGroup,
+    ProductPriceGroupArray,
+    LocationDecoration,
+    LocationDecorationArray,
+    FobPoint,
+    FobPointArray,
     Color,
     ColorArray,
     PrimaryColor,
@@ -292,6 +299,77 @@ def product_price_from_proto(p) -> ProductPrice:
     )
 
 
+# --- Price group, location decoration and FOB point converters ---
+
+def product_price_group_to_proto(pg: ProductPriceGroup, proto_module) -> 'proto.ProductPriceGroupV100':
+    result = proto_module.ProductPriceGroupV100(
+        group_name=pg.groupName,
+        currency=pg.currency,
+    )
+    if pg.description:
+        result.description = pg.description
+    if pg.ProductPriceArray:
+        for price in pg.ProductPriceArray.ProductPrice:
+            result.prices.append(product_price_to_proto(price, proto_module))
+    return result
+
+
+def product_price_group_from_proto(p) -> ProductPriceGroup:
+    prices = None
+    if p.prices:
+        prices = ProductPriceArray(
+            ProductPrice=[product_price_from_proto(price) for price in p.prices]
+        )
+    return ProductPriceGroup(
+        groupName=p.group_name,
+        currency=p.currency,
+        description=proto_str_or_none(p.description) if p.HasField('description') else None,
+        ProductPriceArray=prices,
+    )
+
+
+def location_decoration_to_proto(ld: LocationDecoration, proto_module) -> 'proto.LocationDecorationV100':
+    result = proto_module.LocationDecorationV100(
+        location_name=pydantic_str_or_empty(ld.locationName),
+        decoration_name=pydantic_str_or_empty(ld.decorationName),
+        location_decoration_combo_default=ld.locationDecorationComboDefault,
+        price_includes=ld.priceIncludes,
+    )
+    if ld.maxImprintColors is not None:
+        result.max_imprint_colors = int32_clamped(ld.maxImprintColors)
+    return result
+
+
+def location_decoration_from_proto(p) -> LocationDecoration:
+    return LocationDecoration(
+        locationName=proto_str_or_none(p.location_name),
+        maxImprintColors=p.max_imprint_colors if p.HasField('max_imprint_colors') else None,
+        decorationName=proto_str_or_none(p.decoration_name),
+        locationDecorationComboDefault=p.location_decoration_combo_default,
+        priceIncludes=p.price_includes,
+    )
+
+
+def fob_point_to_proto(fp: FobPoint, proto_module) -> 'proto.FobPointV100':
+    return proto_module.FobPointV100(
+        fob_id=fp.fobId,
+        fob_city=pydantic_str_or_empty(fp.fobCity),
+        fob_state=fp.fobState,
+        fob_postal_code=fp.fobPostalCode,
+        fob_country=fp.fobCountry,
+    )
+
+
+def fob_point_from_proto(p) -> FobPoint:
+    return FobPoint(
+        fobId=p.fob_id,
+        fobCity=proto_str_or_none(p.fob_city),
+        fobState=p.fob_state,
+        fobPostalCode=p.fob_postal_code,
+        fobCountry=p.fob_country,
+    )
+
+
 def product_category_to_proto(pc: ProductCategory, proto_module) -> 'proto.ProductCategoryV100':
     result = proto_module.ProductCategoryV100(
         category=pydantic_str_or_empty(pc.category),
@@ -447,6 +525,9 @@ def product_part_to_proto(pp: ProductPart, proto_module) -> 'proto.ProductPartV1
     if pp.isHazmat is not None:
         result.is_hazmat = pp.isHazmat
 
+    if pp.websiteUrl:
+        result.website_url = pp.websiteUrl
+
     return result
 
 
@@ -518,6 +599,7 @@ def product_part_from_proto(p) -> ProductPart:
         nmfcNumber=proto_str_or_none(p.nmfc_number) if p.HasField('nmfc_number') else None,
         isOnDemand=p.is_on_demand if p.HasField('is_on_demand') else None,
         isHazmat=p.is_hazmat if p.HasField('is_hazmat') else None,
+        websiteUrl=proto_str_or_none(p.website_url) if p.HasField('website_url') else None,
     )
 
 
@@ -562,14 +644,15 @@ def product_to_proto(prod: Product, proto_module) -> 'proto.ProductV100':
     if prod.primaryImageURL:
         result.primary_image_url = prod.primaryImageURL
 
-    # V1.0.0 has prices directly on product (ProductPriceArray), not price groups
-    # Using first price group if available
+    # `prices` has the first price group's prices, for readers that don't know `price_groups`
     if prod.ProductPriceGroupArray:
         for pg in prod.ProductPriceGroupArray.ProductPriceGroup:
             if pg.ProductPriceArray:
                 for price in pg.ProductPriceArray.ProductPrice:
                     result.prices.append(product_price_to_proto(price, proto_module))
                 break
+        for pg in prod.ProductPriceGroupArray.ProductPriceGroup:
+            result.price_groups.append(product_price_group_to_proto(pg, proto_module))
 
     if prod.complianceInfoAvailable is not None:
         result.compliance_info_available = prod.complianceInfoAvailable
@@ -610,6 +693,29 @@ def product_to_proto(prod: Product, proto_module) -> 'proto.ProductV100':
     if prod.lineName:
         result.line_name = prod.lineName
 
+    if prod.unspscCommodityCode is not None:
+        result.unspsc_commodity_code = int32_clamped(prod.unspscCommodityCode)
+
+    if prod.LocationDecorationArray:
+        for ld in prod.LocationDecorationArray.LocationDecoration:
+            result.location_decorations.append(location_decoration_to_proto(ld, proto_module))
+
+    if prod.defaultSetUpCharge:
+        result.default_setup_charge = prod.defaultSetUpCharge
+
+    if prod.defaultRunCharge:
+        result.default_run_charge = prod.defaultRunCharge
+
+    if prod.imprintSize:
+        result.imprint_size = prod.imprintSize
+
+    if prod.FobPointArray:
+        for fp in prod.FobPointArray.FobPoint:
+            result.fob_points.append(fob_point_to_proto(fp, proto_module))
+
+    if prod.websiteUrl:
+        result.website_url = prod.websiteUrl
+
     return result
 
 
@@ -640,6 +746,26 @@ def product_from_proto(p) -> ProductV100:
     if p.related_products:
         related_products = RelatedProductArray(
             RelatedProduct=[related_product_from_proto(rp) for rp in p.related_products]
+        )
+
+    # A message without `price_groups` was written before the field existed. Its flat `prices` have no
+    # group name or currency, so they can't become a price group.
+    price_groups = None
+    if p.price_groups:
+        price_groups = ProductPriceGroupArray(
+            ProductPriceGroup=[product_price_group_from_proto(pg) for pg in p.price_groups]
+        )
+
+    location_decorations = None
+    if p.location_decorations:
+        location_decorations = LocationDecorationArray(
+            LocationDecoration=[location_decoration_from_proto(ld) for ld in p.location_decorations]
+        )
+
+    fob_points = None
+    if p.fob_points:
+        fob_points = FobPointArray(
+            FobPoint=[fob_point_from_proto(fp) for fp in p.fob_points]
         )
 
     parts = ProductPartArray(ProductPart=[])
@@ -686,6 +812,14 @@ def product_from_proto(p) -> ProductV100:
         cautionComment=proto_str_or_none(p.caution_comment) if p.HasField('caution_comment') else None,
         isCloseout=p.is_closeout if p.HasField('is_closeout') else None,
         lineName=proto_str_or_none(p.line_name) if p.HasField('line_name') else None,
+        ProductPriceGroupArray=price_groups,
+        unspscCommodityCode=p.unspsc_commodity_code if p.HasField('unspsc_commodity_code') else None,
+        LocationDecorationArray=location_decorations,
+        defaultSetUpCharge=proto_str_or_none(p.default_setup_charge) if p.HasField('default_setup_charge') else None,
+        defaultRunCharge=proto_str_or_none(p.default_run_charge) if p.HasField('default_run_charge') else None,
+        imprintSize=proto_str_or_none(p.imprint_size) if p.HasField('imprint_size') else None,
+        FobPointArray=fob_points,
+        websiteUrl=proto_str_or_none(p.website_url) if p.HasField('website_url') else None,
     )
 
 

@@ -1,0 +1,256 @@
+syntax = "proto3";
+
+package orderstatus;
+
+option go_package = "promostandardsgateway/proto/orderstatus";
+
+import "google/protobuf/timestamp.proto";
+import "proto/inventory/shared.proto";
+
+// OrderStatusService provides methods for Order Status data (v1.0.0 and v2.0.0)
+service OrderStatusService {
+  // v1.0.0 Methods
+  // GetOrderStatusDetails retrieves order status details based on query type
+  rpc GetOrderStatusDetails(GetOrderStatusDetailsRequest) returns (GetOrderStatusDetailsResponse);
+  // GetOrderStatusTypes retrieves the list of supported order status types
+  rpc GetOrderStatusTypes(GetOrderStatusTypesRequest) returns (GetOrderStatusTypesResponse);
+
+  // v2.0.0 Methods
+  // GetOrderStatus retrieves order status (v2.0.0 - more options than v1)
+  rpc GetOrderStatus(GetOrderStatusRequest) returns (GetOrderStatusResponse);
+  // GetIssue retrieves issue details by issue ID
+  rpc GetIssue(GetIssueRequest) returns (GetIssueResponse);
+  // GetServiceMethods retrieves the list of supported service methods
+  rpc GetServiceMethods(GetServiceMethodsRequest) returns (GetServiceMethodsResponse);
+}
+
+// ============================================================
+// v1.0.0 Request/Response Messages
+// ============================================================
+
+// GetOrderStatusDetailsRequest contains parameters for retrieving order status details (v1.0.0)
+message GetOrderStatusDetailsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  int32 query_type = 4;  // 1=PO Number, 2=Sales Order Number, 3=Last update, 4=All Open
+  optional string reference_number = 5;
+  optional google.protobuf.Timestamp status_timestamp = 6;
+}
+
+// GetOrderStatusDetailsResponse contains order status details (v1.0.0)
+message GetOrderStatusDetailsResponse {
+  repeated OrderStatusV100 order_statuses = 1;
+  optional string error_message = 2;
+}
+
+// GetOrderStatusTypesRequest contains parameters for retrieving status types (v1.0.0)
+message GetOrderStatusTypesRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+// GetOrderStatusTypesResponse contains the list of status types (v1.0.0)
+message GetOrderStatusTypesResponse {
+  repeated StatusType status_types = 1;
+  optional string error_message = 2;
+}
+
+// ============================================================
+// v2.0.0 Request/Response Messages
+// ============================================================
+
+// GetOrderStatusRequest contains parameters for retrieving order status (v2.0.0)
+message GetOrderStatusRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  string query_type = 4;  // poSearch, soSearch, lastUpdate, allOpen, allOpenIssues, transactionId
+  optional string reference_number = 5;
+  optional google.protobuf.Timestamp status_timestamp = 6;
+  optional string return_issue_detail_type = 7;  // noIssues, openIssues, allIssues
+  optional bool return_product_detail = 8;
+}
+
+// GetOrderStatusResponse contains order status data (v2.0.0)
+message GetOrderStatusResponse {
+  repeated OrderStatusV200 order_statuses = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// GetIssueRequest contains parameters for retrieving an issue (v2.0.0)
+message GetIssueRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  string issue_id = 4;
+}
+
+// GetIssueResponse contains issue data (v2.0.0)
+message GetIssueResponse {
+  repeated Issue issues = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// GetServiceMethodsRequest contains parameters for retrieving service methods (v2.0.0)
+message GetServiceMethodsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+// GetServiceMethodsResponse contains the list of service methods (v2.0.0)
+message GetServiceMethodsResponse {
+  repeated string service_methods = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// ============================================================
+// v1.0.0 Data Types
+// ============================================================
+
+// StatusType represents a status type entry (v1.0.0)
+message StatusType {
+  int32 id = 1;
+  string name = 2;
+}
+
+// OrderStatusV100 represents an order status entry (v1.0.0)
+message OrderStatusV100 {
+  string purchase_order_number = 1;
+  repeated OrderStatusDetailV100 order_status_details = 2;
+}
+
+// OrderStatusDetailV100 represents order status detail (v1.0.0)
+message OrderStatusDetailV100 {
+  string factory_order_number = 1;
+  int32 status_id = 2;
+  optional string status_name = 3;
+  optional google.protobuf.Timestamp expected_ship_date = 4;
+  optional google.protobuf.Timestamp expected_delivery_date = 5;
+  repeated RespondTo respond_to = 6;
+  optional string additional_explanation = 7;
+  optional bool response_required = 8;
+  google.protobuf.Timestamp valid_timestamp = 9;
+}
+
+// RespondTo represents contact information for responding to issues (v1.0.0)
+message RespondTo {
+  optional string name = 1;
+  optional string email_address = 2;
+  optional string phone_number = 3;
+}
+
+// ============================================================
+// v2.0.0 Data Types
+// ============================================================
+
+// ServiceMessage represents a service message (v2.0.0)
+message ServiceMessage {
+  int32 code = 1;
+  string description = 2;
+  string severity = 3;  // Error, Information, Warning
+}
+
+// OrderStatusV200 represents an order status entry (v2.0.0)
+message OrderStatusV200 {
+  string purchase_order_number = 1;
+  repeated OrderStatusDetailV200 order_status_details = 2;
+  optional string audit_url = 3;
+}
+
+// OrderStatusDetailV200 represents order status detail (v2.0.0)
+message OrderStatusDetailV200 {
+  string sales_order_number = 1;
+  string status = 2;  // received, confirmed, preproduction, inProduction, inStorage, partiallyShipped, shipped, complete, canceled
+  optional string issue_category = 3;
+  optional google.protobuf.Timestamp expected_ship_date = 4;
+  optional google.protobuf.Timestamp expected_delivery_date = 5;
+  optional string additional_explanation = 6;
+  optional string quality_proof_url = 7;
+  repeated Contact order_contacts = 8;
+  repeated Product products = 9;
+  repeated Issue issues = 10;
+  google.protobuf.Timestamp valid_timestamp = 11;
+}
+
+// Contact represents a contact entry (v2.0.0)
+message Contact {
+  optional string account_name = 1;
+  optional string account_number = 2;
+  string contact_type = 3;  // Art, Bill, Expeditor, Order, Sales, Sold
+  ContactDetails contact_details = 4;
+}
+
+// ContactDetails represents contact address and info (v2.0.0)
+message ContactDetails {
+  optional string attention_to = 1;
+  optional string company_name = 2;
+  optional string address1 = 3;
+  optional string address2 = 4;
+  optional string address3 = 5;
+  optional string city = 6;
+  optional string region = 7;
+  optional string postal_code = 8;
+  optional string country = 9;
+  optional string email = 10;
+  optional string phone = 11;
+  optional string comments = 12;
+}
+
+// Product represents a product in an order (v2.0.0)
+message Product {
+  string product_id = 1;
+  optional string part_id = 2;
+  string sales_order_line_number = 3;
+  optional string purchase_order_line_number = 4;
+  Quantity quantity_ordered = 5;
+  optional Quantity quantity_shipped = 6;
+  optional string issue_category = 7;
+  string status = 8;
+}
+
+// Quantity represents a quantity with unit of measure (v2.0.0)
+message Quantity {
+  double value = 1;
+  string uom = 2;  // BX, CA, DZ, EA, KT, PK, PR, RL, SL, ST, TH
+}
+
+// Issue represents an issue/hold on an order (v2.0.0)
+message Issue {
+  optional string issue_id = 1;
+  string issue_status = 2;  // Pending, Open, Closed
+  string issue_category = 3;  // orderEntryHold, generalHold, creditHold, proofHold, artHold, backOrderHold, shippingHold, customerSuppliedItemHold
+  optional string issue_name = 4;
+  bool urgent_response_required = 5;
+  optional string issue_description = 6;
+  optional google.protobuf.Timestamp response_required_by = 7;
+  optional string issue_resolution_url = 8;
+  repeated Resolution resolutions = 9;
+  optional string issue_blocking_status = 10;
+  repeated Contact contacts = 11;
+  optional string product_id = 12;
+  optional string part_id = 13;
+}
+
+// Resolution represents a resolution option for an issue (v2.0.0)
+message Resolution {
+  string resolution_id = 1;
+  string resolution_name = 2;
+  string resolution_description = 3;
+  repeated Parameter parameters = 4;
+}
+
+// Parameter represents a parameter for resolution (v2.0.0)
+message Parameter {
+  string parameter_id = 1;
+  string name = 2;
+  optional string type = 3;
+  optional int32 display_order = 4;
+  bool required = 5;
+  optional int32 length = 6;
+  optional string pspo_field_name = 7;
+  optional string pspo_version = 8;
+  repeated string valid_responses = 9;
+}

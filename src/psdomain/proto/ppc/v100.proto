@@ -1,0 +1,293 @@
+syntax = "proto3";
+
+package ppc;
+
+option go_package = "promostandardsgateway/proto/ppc";
+
+import "google/protobuf/timestamp.proto";
+import "proto/inventory/shared.proto";
+
+// PPCService provides methods for Product Pricing and Configuration data
+service PPCService {
+  // GetAvailableLocations retrieves available decoration locations for a product
+  rpc GetAvailableLocations(GetAvailableLocationsRequest) returns (GetAvailableLocationsResponse);
+  // GetDecorationColors retrieves available decoration colors for a product at a location
+  rpc GetDecorationColors(GetDecorationColorsRequest) returns (GetDecorationColorsResponse);
+  // GetFobPoints retrieves FOB (Free On Board) shipping points
+  rpc GetFobPoints(GetFobPointsRequest) returns (GetFobPointsResponse);
+  // GetAvailableCharges retrieves available charges for products
+  rpc GetAvailableCharges(GetAvailableChargesRequest) returns (GetAvailableChargesResponse);
+  // GetConfigurationAndPricing retrieves full configuration and pricing for a product
+  rpc GetConfigurationAndPricing(GetConfigurationAndPricingRequest) returns (GetConfigurationAndPricingResponse);
+}
+
+// ============================================================
+// Request Messages
+// ============================================================
+
+// GetAvailableLocationsRequest contains parameters for retrieving available locations
+message GetAvailableLocationsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  string product_id = 4;
+  string localization_country = 5;  // ISO 3166-1 Alpha 2 code
+  string localization_language = 6; // ISO 639-1 Alpha 2 code
+}
+
+// GetDecorationColorsRequest contains parameters for retrieving decoration colors
+message GetDecorationColorsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  int64 location_id = 4;
+  string product_id = 5;
+  optional int64 decoration_id = 6;
+  string localization_country = 7;
+  string localization_language = 8;
+}
+
+// GetFobPointsRequest contains parameters for retrieving FOB points
+message GetFobPointsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  string product_id = 4;
+  string localization_country = 5;
+  string localization_language = 6;
+}
+
+// GetAvailableChargesRequest contains parameters for retrieving available charges
+message GetAvailableChargesRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  optional string product_id = 4;
+  string localization_country = 5;
+  string localization_language = 6;
+}
+
+// GetConfigurationAndPricingRequest contains parameters for retrieving configuration and pricing
+message GetConfigurationAndPricingRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  string product_id = 4;
+  optional string part_id = 5;
+  string currency = 6;       // ISO 4217 currency code
+  string fob_id = 7;
+  string price_type = 8;     // Customer, List, Net
+  string localization_country = 9;
+  string localization_language = 10;
+  string configuration_type = 11;  // Blank, Decorated
+}
+
+// ============================================================
+// Response Messages
+// ============================================================
+
+// GetAvailableLocationsResponse contains available locations data
+message GetAvailableLocationsResponse {
+  repeated AvailableLocation locations = 1;
+  ErrorMessage error_message = 2;
+}
+
+// GetDecorationColorsResponse contains decoration colors data
+message GetDecorationColorsResponse {
+  DecorationColors decoration_colors = 1;
+  ErrorMessage error_message = 2;
+}
+
+// GetFobPointsResponse contains FOB points data
+message GetFobPointsResponse {
+  repeated FobPoint fob_points = 1;
+  ErrorMessage error_message = 2;
+}
+
+// GetAvailableChargesResponse contains available charges data
+message GetAvailableChargesResponse {
+  repeated AvailableCharge charges = 1;
+  ErrorMessage error_message = 2;
+}
+
+// GetConfigurationAndPricingResponse contains configuration and pricing data
+message GetConfigurationAndPricingResponse {
+  Configuration configuration = 1;
+  ErrorMessage error_message = 2;
+}
+
+// ============================================================
+// Error Message
+// ============================================================
+
+// ErrorMessage represents an error from the API
+message ErrorMessage {
+  int32 code = 1;
+  string description = 2;
+}
+
+// ============================================================
+// Available Locations Types
+// ============================================================
+
+// AvailableLocation represents a location available for decoration
+message AvailableLocation {
+  int64 location_id = 1;
+  string location_name = 2;
+}
+
+// ============================================================
+// Decoration Colors Types
+// ============================================================
+
+// DecorationColors contains decoration color information
+message DecorationColors {
+  repeated Color colors = 1;
+  string product_id = 2;
+  int64 location_id = 3;
+  repeated DecorationMethod decoration_methods = 4;
+  optional bool pms_match = 5;
+  optional bool full_color = 6;
+}
+
+// Color represents a decoration color
+message Color {
+  string color_id = 1;
+  string color_name = 2;
+}
+
+// DecorationMethod represents a decoration method
+message DecorationMethod {
+  int64 decoration_id = 1;
+  string decoration_name = 2;
+}
+
+// ============================================================
+// FOB Points Types
+// ============================================================
+
+// FobPoint represents a Free On Board shipping point
+message FobPoint {
+  string fob_id = 1;
+  optional string fob_postal_code = 2;
+  optional string fob_city = 3;
+  optional string fob_state = 4;
+  optional string fob_country = 5;
+  repeated string currencies_supported = 6;
+  repeated string product_ids = 7;
+}
+
+// ============================================================
+// Available Charges Types
+// ============================================================
+
+// AvailableCharge represents a charge that can be applied
+message AvailableCharge {
+  int64 charge_id = 1;
+  string charge_name = 2;
+  string charge_description = 3;
+  string charge_type = 4;  // Order, Run, Setup
+}
+
+// ============================================================
+// Configuration and Pricing Types
+// ============================================================
+
+// Configuration represents the full product configuration and pricing
+message Configuration {
+  repeated Part parts = 1;
+  repeated Location locations = 2;
+  string product_id = 3;
+  string currency = 4;
+  repeated Fob fobs = 5;
+  string price_type = 6;
+}
+
+// Part represents a part in the configuration
+message Part {
+  string part_id = 1;
+  optional string part_description = 2;
+  repeated PartPrice part_prices = 3;
+  int32 part_group = 4;
+  optional int32 next_part_group = 5;
+  bool part_group_required = 6;
+  string part_group_description = 7;
+  double ratio = 8;
+  optional bool default_part = 9;
+  repeated int64 location_ids = 10;
+}
+
+// PartPrice represents pricing for a part at a specific quantity
+message PartPrice {
+  int32 min_quantity = 1;
+  double price = 2;
+  optional string discount_code = 3;
+  string price_uom = 4;
+  optional google.protobuf.Timestamp price_effective_date = 5;
+  optional google.protobuf.Timestamp price_expiry_date = 6;
+}
+
+// Location represents a location in the configuration
+message Location {
+  int64 location_id = 1;
+  string location_name = 2;
+  repeated Decoration decorations = 3;
+  int32 decorations_included = 4;
+  bool default_location = 5;
+  int32 max_decoration = 6;
+  int32 min_decoration = 7;
+  optional int32 location_rank = 8;
+}
+
+// Decoration represents a decoration method at a location
+message Decoration {
+  int64 decoration_id = 1;
+  optional string decoration_name = 2;
+  string decoration_geometry = 3;  // Circle, Rectangular, Other
+  optional double decoration_height = 4;
+  optional double decoration_width = 5;
+  optional double decoration_diameter = 6;
+  string decoration_uom = 7;       // Colors, Inches, Locations, Other, Stitches, SquareInches
+  optional bool allow_sub_for_default_location = 8;
+  optional bool allow_sub_for_default_method = 9;
+  optional int32 item_part_quantity_ltm = 10;
+  repeated Charge charges = 11;
+  optional int32 decoration_units_included = 12;
+  optional string decoration_units_included_uom = 13;
+  optional int32 decoration_units_max = 14;
+  optional bool default_decoration = 15;
+  optional int32 lead_time = 16;
+  optional int32 rush_lead_time = 17;
+}
+
+// Charge represents a charge associated with decoration
+message Charge {
+  int64 charge_id = 1;
+  string charge_name = 2;
+  string charge_description = 3;
+  string charge_type = 4;          // Order, Run, Setup
+  repeated ChargePrice charge_prices = 5;
+  optional bool charges_applies_ltm = 6;
+  optional int32 charges_per_location = 7;
+  optional int32 charges_per_color = 8;
+}
+
+// ChargePrice represents pricing for a charge
+message ChargePrice {
+  int32 x_min_qty = 1;
+  string x_uom = 2;
+  int32 y_min_qty = 3;
+  string y_uom = 4;
+  double price = 5;
+  optional string discount_code = 6;
+  double repeat_price = 7;
+  optional string repeat_discount_code = 8;
+  optional google.protobuf.Timestamp price_effective_date = 9;
+  optional google.protobuf.Timestamp price_expiry_date = 10;
+}
+
+// Fob represents a FOB point in the configuration
+message Fob {
+  string fob_id = 1;
+  optional string fob_postal_code = 2;
+}

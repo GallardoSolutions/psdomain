@@ -1,0 +1,124 @@
+syntax = "proto3";
+
+package inventory;
+
+option go_package = "promostandardsgateway/proto/inventory";
+
+import "google/protobuf/timestamp.proto";
+import "proto/inventory/shared.proto";
+import "proto/inventory/v121.proto";
+
+// InventoryService provides methods for retrieving inventory information
+service InventoryService {
+  // GetInventoryLevels retrieves inventory levels for a product (v2.0.0)
+  rpc GetInventoryLevels(GetInventoryLevelsRequest) returns (GetInventoryLevelsResponse);
+
+  // GetFilterValues retrieves available filter values for a product (v2.0.0)
+  rpc GetFilterValues(GetFilterValuesRequest) returns (GetFilterValuesResponse);
+
+  // GetInventoryLevelsV121 retrieves inventory levels using v1.2.1 API
+  rpc GetInventoryLevelsV121(GetInventoryLevelsRequestV121) returns (GetInventoryLevelsResponseV121);
+
+  // GetFilterValuesV121 retrieves available filter values using v1.2.1 API
+  rpc GetFilterValuesV121(GetFilterValuesRequestV121) returns (GetFilterValuesResponseV121);
+}
+
+
+// GetInventoryLevelsRequest contains the parameters for retrieving inventory levels
+message GetInventoryLevelsRequest {
+  // Supplier code from config.yaml
+  string supplier_code = 1;
+
+  // Environment: "prod" or "stage"
+  string environment = 2;
+
+  // Authentication credentials
+  Credentials credentials = 3;
+
+  // Product ID to query
+  string product_id = 4;
+
+  // Optional filter criteria
+  Filter filter = 5;
+}
+
+// GetFilterValuesRequest contains the parameters for retrieving filter values
+message GetFilterValuesRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  Credentials credentials = 3;
+  string product_id = 4;
+}
+
+// Filter contains optional filtering criteria for inventory queries
+message Filter {
+  repeated string part_ids = 1;
+  repeated string label_sizes = 2;
+  repeated string part_colors = 3;
+}
+
+// GetInventoryLevelsResponse contains the inventory data
+message GetInventoryLevelsResponse {
+  Inventory inventory = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// GetFilterValuesResponse contains available filter values
+message GetFilterValuesResponse {
+  FilterValues filter_values = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+
+// Inventory represents product inventory information
+message Inventory {
+  string product_id = 1;
+  repeated PartInventory part_inventory = 2;
+}
+
+// PartInventory represents inventory details for a specific part/variant
+message PartInventory {
+  string part_id = 1;
+  bool main_part = 2;
+  string part_color = 3;
+  string label_size = 4;
+  string part_description = 5;
+  QuantityAvailable quantity_available = 6;
+  bool manufactured_item = 7;
+  bool buy_to_order = 8;
+  int32 replenishment_lead_time = 9;
+  string attribute_selection = 10;
+  google.protobuf.Timestamp last_modified = 11;
+  repeated InventoryLocation inventory_locations = 12;
+}
+
+// QuantityAvailable represents the available quantity with unit of measure
+message QuantityAvailable {
+  int64 value = 1;
+  string uom = 2;
+}
+
+// InventoryLocation represents inventory at a specific location
+message InventoryLocation {
+  string inventory_location_id = 1;
+  string inventory_location_name = 2;
+  string postal_code = 3;
+  string country = 4;
+  QuantityAvailable inventory_location_quantity = 5;
+  repeated FutureAvailability future_availability = 6;
+}
+
+// FutureAvailability represents future stock availability
+message FutureAvailability {
+  int64 quantity_value = 1;
+  string quantity_uom = 2;
+  google.protobuf.Timestamp available_on = 3;
+}
+
+// FilterValues contains available filter values for a product
+message FilterValues {
+  string product_id = 1;
+  repeated string part_ids = 2;
+  repeated string label_sizes = 3;
+  repeated string part_colors = 4;
+}

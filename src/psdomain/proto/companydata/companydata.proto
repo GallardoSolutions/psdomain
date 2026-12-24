@@ -1,0 +1,326 @@
+syntax = "proto3";
+
+package companydata;
+
+option go_package = "promostandardsgateway/proto/companydata";
+
+import "proto/inventory/shared.proto";
+
+// Company Data Service v1.0.0
+service CompanyDataService {
+  // Get company data (main/consolidated endpoint)
+  rpc GetCompanyData(GetCompanyDataRequest) returns (GetCompanyDataResponse);
+
+  // Get available PromoStandards services
+  rpc GetAvailablePromoStandardsServices(GetAvailablePromoStandardsServicesRequest) returns (GetAvailablePromoStandardsServicesResponse);
+
+  // Get PromoStandards service details
+  rpc GetPromoStandardsServiceDetails(GetPromoStandardsServiceDetailsRequest) returns (GetPromoStandardsServiceDetailsResponse);
+
+  // Get business characteristics
+  rpc GetBusinessCharacteristics(GetBusinessCharacteristicsRequest) returns (GetBusinessCharacteristicsResponse);
+
+  // Get certifications
+  rpc GetCertifications(GetCertificationsRequest) returns (GetCertificationsResponse);
+
+  // Get contacts
+  rpc GetContacts(GetContactsRequest) returns (GetContactsResponse);
+
+  // Get payment methods
+  rpc GetPaymentMethods(GetPaymentMethodsRequest) returns (GetPaymentMethodsResponse);
+
+  // Get payment terms
+  rpc GetPaymentTerms(GetPaymentTermsRequest) returns (GetPaymentTermsResponse);
+
+  // Get physical locations
+  rpc GetPhysicalLocations(GetPhysicalLocationsRequest) returns (GetPhysicalLocationsResponse);
+
+  // Get policies
+  rpc GetPolicies(GetPoliciesRequest) returns (GetPoliciesResponse);
+
+  // Get shipping methods
+  rpc GetShippingMethods(GetShippingMethodsRequest) returns (GetShippingMethodsResponse);
+
+  // Get service methods
+  rpc GetServiceMethods(GetServiceMethodsRequest) returns (GetServiceMethodsResponse);
+}
+
+// ========== Request Messages ==========
+
+// Base request - all CD requests use similar structure
+message GetCompanyDataRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetAvailablePromoStandardsServicesRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetPromoStandardsServiceDetailsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetBusinessCharacteristicsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetCertificationsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetContactsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetPaymentMethodsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetPaymentTermsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetPhysicalLocationsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetPoliciesRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetShippingMethodsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+message GetServiceMethodsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+// ========== Response Messages ==========
+
+message GetCompanyDataResponse {
+  CompanyData company_data = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetAvailablePromoStandardsServicesResponse {
+  repeated PromoStandardsService promo_standards_services = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetPromoStandardsServiceDetailsResponse {
+  repeated PromoStandardsServiceDetail promo_standards_service_details = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetBusinessCharacteristicsResponse {
+  repeated BusinessCharacteristic business_characteristics = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetCertificationsResponse {
+  repeated Certification certifications = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetContactsResponse {
+  repeated Contact contacts = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetPaymentMethodsResponse {
+  repeated PaymentMethod payment_methods = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetPaymentTermsResponse {
+  repeated PaymentTerms payment_terms = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetPhysicalLocationsResponse {
+  repeated PhysicalLocation physical_locations = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetPoliciesResponse {
+  repeated Policy policies = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetShippingMethodsResponse {
+  repeated ShippingMethod shipping_methods = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+message GetServiceMethodsResponse {
+  repeated string service_methods = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// ========== Data Types ==========
+
+message ServiceMessage {
+  int32 code = 1;
+  string description = 2;
+  string severity = 3;
+}
+
+message Address {
+  string address_name = 1;
+  string attention_to = 2;
+  string address1 = 3;
+  string address2 = 4;
+  string address3 = 5;
+  string city = 6;
+  string region = 7;
+  string postal_code = 8;
+  string country = 9;
+}
+
+message Phone {
+  string phone_type = 1;
+  string phone_number = 2;
+  string phone_extension = 3;
+}
+
+message Contact {
+  string contact_name = 1;
+  string contact_department = 2;
+  string contact_role = 3;
+  string contact_title = 4;
+  string physical_location_id = 5;
+  string business_line_id = 6;
+  repeated Phone phones = 7;
+  string email = 8;
+}
+
+message Identifier {
+  string identifier_type = 1;
+  string identifier_number = 2;
+  string country = 3;
+  string start_date = 4;
+  string expiry_date = 5;
+}
+
+message Brand {
+  string brand_id = 1;
+  string brand_name = 2;
+  string brand_logo_url = 3;
+}
+
+message BusinessLine {
+  string business_line_id = 1;
+  string name = 2;
+  string website = 3;
+  string logo_url = 4;
+  Contact contact = 5;
+  repeated Identifier identifiers = 6;
+  repeated Brand brands = 7;
+}
+
+message CompanyData {
+  string name = 1;
+  string website = 2;
+  string logo_url = 3;
+  Contact contact = 4;
+  repeated Identifier identifiers = 5;
+  repeated BusinessLine business_lines = 6;
+}
+
+message BusinessCharacteristic {
+  string business_characteristic_category = 1;
+  string business_characteristic_name = 2;
+  string business_characteristic_description = 3;
+}
+
+message Certification {
+  string certification_category = 1;
+  string certification_name = 2;
+  string certification_number = 3;
+  string start_date = 4;
+  string expiry_date = 5;
+  string certification_description = 6;
+  string certification_url = 7;
+  string certification_body_url = 8;
+}
+
+message PaymentMethod {
+  string payment_method_type = 1;
+  string payment_method_name = 2;
+  string payment_method_description = 3;
+  double payment_method_surcharge = 4;
+}
+
+message PaymentTerms {
+  string payment_terms_name = 1;
+  string payment_terms_anchor = 2;
+  int32 payment_due_days = 3;
+  double payment_discount = 4;
+  int32 payment_discount_days = 5;
+}
+
+message PhysicalLocation {
+  string physical_location_id = 1;
+  Address address = 2;
+  string fob_id = 3;
+  string inventory_location_id = 4;
+  string business_line_id = 5;
+  string default_shipping_method_id = 6;
+}
+
+message Policy {
+  string policy_category = 1;
+  string policy_name = 2;
+  string policy_description = 3;
+  string start_date = 4;
+  string expiry_date = 5;
+}
+
+message PromoStandardsService {
+  string promo_standards_service_type = 1;
+  string ws_version = 2;
+}
+
+message PromoStandardsServiceDetail {
+  string promo_standards_service_type = 1;
+  string ws_version = 2;
+  string endpoint_url = 3;
+  string wsdl_url = 4;
+  string environment = 5;
+  string country = 6;
+}
+
+message ShippingMethod {
+  string shipping_method_id = 1;
+  string shipping_method_name = 2;
+  bool is_default_shipping_method = 3;
+  string shipping_method_carrier = 4;
+  string shipping_method_service = 5;
+  string shipping_account_type = 6;
+  repeated string physical_location_ids = 7;
+}

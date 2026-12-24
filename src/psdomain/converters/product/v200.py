@@ -522,6 +522,9 @@ def product_part_to_proto(pp: ProductPart, proto_module) -> 'proto.ProductPart':
     if pp.isHazmat is not None:
         result.is_hazmat = pp.isHazmat
 
+    if pp.websiteUrl:
+        result.website_url = pp.websiteUrl
+
     return result
 
 
@@ -593,6 +596,7 @@ def product_part_from_proto(p) -> ProductPart:
         nmfcNumber=proto_str_or_none(p.nmfc_number) if p.HasField('nmfc_number') else None,
         isOnDemand=p.is_on_demand if p.HasField('is_on_demand') else None,
         isHazmat=p.is_hazmat if p.HasField('is_hazmat') else None,
+        websiteUrl=proto_str_or_none(p.website_url) if p.HasField('website_url') else None,
     )
 
 
@@ -701,6 +705,9 @@ def product_to_proto(prod: ProductV200, proto_module) -> 'proto.Product':
         for fp in prod.FobPointArray.FobPoint:
             result.fob_points.append(fob_point_to_proto(fp, proto_module))
 
+    if prod.websiteUrl:
+        result.website_url = prod.websiteUrl
+
     return result
 
 
@@ -799,6 +806,7 @@ def product_from_proto(p) -> ProductV200:
         cautionComment=proto_str_or_none(p.caution_comment) if p.HasField('caution_comment') else None,
         isCloseout=p.is_closeout if p.HasField('is_closeout') else None,
         lineName=proto_str_or_none(p.line_name) if p.HasField('line_name') else None,
+        websiteUrl=proto_str_or_none(p.website_url) if p.HasField('website_url') else None,
         defaultSetUpCharge=proto_str_or_none(p.default_setup_charge) if p.HasField('default_setup_charge') else None,
         defaultRunCharge=proto_str_or_none(p.default_run_charge) if p.HasField('default_run_charge') else None,
         imprintSize=proto_str_or_none(p.imprint_size) if p.HasField('imprint_size') else None,
