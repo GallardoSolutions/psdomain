@@ -1,0 +1,347 @@
+syntax = "proto3";
+
+package osn;
+
+option go_package = "promostandardsgateway/proto/osn";
+
+import "google/protobuf/timestamp.proto";
+import "proto/inventory/shared.proto";
+
+// OrderShipmentNotificationService provides methods for Order Shipment Notification data (v1.0.0, v2.0.0, v2.1.0)
+service OrderShipmentNotificationService {
+  // v1.0.0 Method
+  // GetOrderShipmentNotificationV100 retrieves shipment notifications (v1.0.0)
+  rpc GetOrderShipmentNotificationV100(GetOrderShipmentNotificationRequestV100) returns (GetOrderShipmentNotificationResponseV100);
+
+  // v2.0.0 Method
+  // GetOrderShipmentNotificationV200 retrieves shipment notifications (v2.0.0)
+  rpc GetOrderShipmentNotificationV200(GetOrderShipmentNotificationRequestV200) returns (GetOrderShipmentNotificationResponseV200);
+
+  // v2.1.0 Methods
+  // GetOrderShipmentNotificationV210 retrieves shipment notifications (v2.1.0)
+  rpc GetOrderShipmentNotificationV210(GetOrderShipmentNotificationRequestV210) returns (GetOrderShipmentNotificationResponseV210);
+  // GetServiceMethods retrieves the list of supported service methods (v2.1.0)
+  rpc GetServiceMethods(GetServiceMethodsRequest) returns (GetServiceMethodsResponse);
+  // SendAdvanceShipmentNotification sends an ASN to a supplier (v2.1.0)
+  rpc SendAdvanceShipmentNotification(SendAdvanceShipmentNotificationRequest) returns (SendAdvanceShipmentNotificationResponse);
+}
+
+// ============================================================
+// v1.0.0 Request/Response Messages
+// ============================================================
+
+// GetOrderShipmentNotificationRequestV100 contains parameters for retrieving shipment notifications (v1.0.0)
+message GetOrderShipmentNotificationRequestV100 {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  int32 query_type = 4;  // 1=PO Number, 2=Sales Order Number, 3=Shipments since date, 4=All Open
+  optional string reference_number = 5;
+  optional google.protobuf.Timestamp shipment_date_timestamp = 6;
+}
+
+// GetOrderShipmentNotificationResponseV100 contains shipment notifications (v1.0.0)
+message GetOrderShipmentNotificationResponseV100 {
+  repeated OrderShipmentNotificationV100 order_shipment_notifications = 1;
+  optional string error_message = 2;
+}
+
+// ============================================================
+// v2.0.0 Request/Response Messages
+// ============================================================
+
+// GetOrderShipmentNotificationRequestV200 contains parameters for retrieving shipment notifications (v2.0.0)
+message GetOrderShipmentNotificationRequestV200 {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  int32 query_type = 4;  // 1=PO Number, 2=Sales Order Number, 3=Shipments since date
+  optional string reference_number = 5;
+  optional google.protobuf.Timestamp shipment_date_timestamp = 6;
+}
+
+// GetOrderShipmentNotificationResponseV200 contains shipment notifications (v2.0.0)
+message GetOrderShipmentNotificationResponseV200 {
+  repeated OrderShipmentNotificationV200 order_shipment_notifications = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// ============================================================
+// v2.1.0 Request/Response Messages
+// ============================================================
+
+// GetOrderShipmentNotificationRequestV210 contains parameters for retrieving shipment notifications (v2.1.0)
+message GetOrderShipmentNotificationRequestV210 {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  int32 query_type = 4;  // 1=PO Number, 2=Sales Order Number, 3=Shipments since date
+  optional string reference_number = 5;
+  optional google.protobuf.Timestamp shipment_date_timestamp = 6;
+}
+
+// GetOrderShipmentNotificationResponseV210 contains shipment notifications (v2.1.0)
+message GetOrderShipmentNotificationResponseV210 {
+  repeated OrderShipmentNotificationV210 order_shipment_notifications = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// GetServiceMethodsRequest contains parameters for retrieving service methods (v2.1.0)
+message GetServiceMethodsRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+// GetServiceMethodsResponse contains the list of service methods (v2.1.0)
+message GetServiceMethodsResponse {
+  repeated string service_methods = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// SendAdvanceShipmentNotificationRequest contains parameters for sending an ASN (v2.1.0)
+message SendAdvanceShipmentNotificationRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  optional string customer_identifier = 4;
+  AdvanceShipmentNotification asn = 5;
+}
+
+// SendAdvanceShipmentNotificationResponse contains the result of sending an ASN (v2.1.0)
+message SendAdvanceShipmentNotificationResponse {
+  optional string transaction_id = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// ============================================================
+// v1.0.0 Data Types
+// ============================================================
+
+// OrderShipmentNotificationV100 represents a single order shipment notification (v1.0.0)
+message OrderShipmentNotificationV100 {
+  string purchase_order_number = 1;
+  bool complete = 2;
+  repeated SalesOrderV100 sales_orders = 3;
+}
+
+// SalesOrderV100 represents a sales order (v1.0.0)
+message SalesOrderV100 {
+  string sales_order_number = 1;
+  bool complete = 2;
+  repeated ShipmentLocationV100 shipment_locations = 3;
+}
+
+// ShipmentLocationV100 represents a shipment location (v1.0.0)
+message ShipmentLocationV100 {
+  optional int64 id = 1;
+  bool complete = 2;
+  AddressV100 ship_from_address = 3;
+  AddressV100 ship_to_address = 4;
+  optional string shipment_destination_type = 5;  // Commercial, Residential, None
+  repeated PackageV100 packages = 6;
+}
+
+// AddressV100 represents a shipping address (v1.0.0)
+message AddressV100 {
+  string address1 = 1;
+  optional string address2 = 2;
+  optional string address3 = 3;
+  optional string address4 = 4;
+  string city = 5;
+  string region = 6;
+  string postal_code = 7;
+  optional string country = 8;
+}
+
+// PackageV100 represents a package (v1.0.0)
+message PackageV100 {
+  optional int64 id = 1;
+  string tracking_number = 2;
+  google.protobuf.Timestamp shipment_date = 3;
+  optional string dim_uom = 4;  // Inches, Feet, mm, cm, Meters
+  optional double length = 5;
+  optional double width = 6;
+  optional double height = 7;
+  optional string weight_uom = 8;  // Ounces, Pounds, Grams, KG
+  optional double weight = 9;
+  optional string carrier = 10;
+  optional string shipment_method = 11;
+  optional string shipping_account = 12;
+  optional string shipment_terms = 13;
+  repeated ItemV100 items = 14;
+}
+
+// ItemV100 represents an item in a package (v1.0.0)
+message ItemV100 {
+  optional string supplier_product_id = 1;
+  optional string supplier_part_id = 2;
+  optional string distributor_product_id = 3;
+  optional string distributor_part_id = 4;
+  optional string purchase_order_line_number = 5;
+  optional double quantity = 6;
+}
+
+// ============================================================
+// v2.0.0 Data Types
+// ============================================================
+
+// ServiceMessage represents a service message (v2.0.0+)
+message ServiceMessage {
+  int32 code = 1;
+  string description = 2;
+  string severity = 3;  // Error, Information, Warning
+}
+
+// OrderShipmentNotificationV200 represents a single order shipment notification (v2.0.0)
+message OrderShipmentNotificationV200 {
+  string purchase_order_number = 1;
+  bool purchase_order_shipped_in_full = 2;
+  repeated SalesOrderV200 sales_orders = 3;
+}
+
+// SalesOrderV200 represents a sales order (v2.0.0)
+message SalesOrderV200 {
+  string sales_order_number = 1;
+  bool sales_order_shipped_in_full = 2;
+  repeated ShipmentV200 shipments = 3;
+}
+
+// ShipmentV200 represents a shipment (v2.0.0)
+message ShipmentV200 {
+  bool destination_shipped_in_full = 1;
+  bool customer_pickup = 2;
+  ShippingContactDetails ship_from_address = 3;
+  ShippingContactDetails ship_to_address = 4;
+  optional string shipment_destination_type = 5;  // Commercial, Residential, Other
+  repeated PackageV200 packages = 6;
+}
+
+// ShippingContactDetails represents shipping contact details (v2.0.0+)
+message ShippingContactDetails {
+  optional string attention_to = 1;
+  optional string company_name = 2;
+  string address1 = 3;
+  optional string address2 = 4;
+  optional string address3 = 5;
+  string city = 6;
+  string region = 7;
+  string postal_code = 8;
+  optional string country = 9;
+  optional string email = 10;
+  optional string phone = 11;
+}
+
+// PackageV200 represents a package (v2.0.0)
+message PackageV200 {
+  optional int64 id = 1;
+  optional string tracking_number = 2;
+  google.protobuf.Timestamp shipment_date = 3;
+  optional Dimension dimension = 4;
+  optional FreightDetails freight_details = 5;
+  optional string shipping_account = 6;
+  optional string shipment_terms = 7;
+  repeated ItemV200 items = 8;
+  string pre_production_proof = 9;  // Yes, No, Unknown
+}
+
+// Dimension represents package dimensions (v2.0.0+)
+message Dimension {
+  optional DimensionSize dimension_size = 1;
+  optional DimensionWeight dimension_weight = 2;
+}
+
+// DimensionSize represents package size dimensions
+message DimensionSize {
+  string dim_uom = 1;  // Inches, Feet, mm, cm, Meters
+  optional double length = 2;
+  optional double width = 3;
+  optional double height = 4;
+}
+
+// DimensionWeight represents package weight
+message DimensionWeight {
+  string weight_uom = 1;  // Ounces, Pounds, Grams, KG, kg
+  double weight = 2;
+}
+
+// FreightDetails represents freight/carrier details (v2.0.0+)
+message FreightDetails {
+  string carrier = 1;
+  string service = 2;
+}
+
+// ItemV200 represents an item in a package (v2.0.0)
+message ItemV200 {
+  string supplier_product_id = 1;
+  optional string supplier_part_id = 2;
+  optional string distributor_product_id = 3;
+  optional string distributor_part_id = 4;
+  optional int32 purchase_order_line_number = 5;
+  Quantity quantity = 6;
+}
+
+// Quantity represents a quantity with unit of measure (v2.0.0+)
+message Quantity {
+  double value = 1;
+  string uom = 2;  // BX, CA, DZ, EA, KT, PK, PR, RL, SL, ST, TH
+}
+
+// ============================================================
+// v2.1.0 Data Types
+// ============================================================
+
+// OrderShipmentNotificationV210 represents a single order shipment notification (v2.1.0)
+message OrderShipmentNotificationV210 {
+  string purchase_order_number = 1;
+  bool purchase_order_shipped_in_full = 2;
+  repeated SalesOrderV210 sales_orders = 3;
+}
+
+// SalesOrderV210 represents a sales order (v2.1.0)
+message SalesOrderV210 {
+  string sales_order_number = 1;
+  bool sales_order_shipped_in_full = 2;
+  repeated ShipmentV210 shipments = 3;
+}
+
+// ShipmentV210 represents a shipment (v2.1.0)
+message ShipmentV210 {
+  bool destination_shipped_in_full = 1;
+  bool customer_pickup = 2;
+  ShippingContactDetails ship_from_address = 3;
+  ShippingContactDetails ship_to_address = 4;
+  optional string shipment_destination_type = 5;  // Commercial, Residential, Other
+  repeated PackageV210 packages = 6;
+}
+
+// PackageV210 represents a package (v2.1.0)
+message PackageV210 {
+  optional int64 id = 1;
+  optional string tracking_number = 2;
+  google.protobuf.Timestamp shipment_date = 3;
+  optional Dimension dimension = 4;
+  optional FreightDetails freight_details = 5;
+  optional string shipping_account = 6;
+  optional string shipment_terms = 7;
+  repeated ItemV210 items = 8;
+  string pre_production_proof = 9;  // Yes, No, Unknown
+  repeated string ship_references = 10;  // v2.1.0: up to 4 ship references
+}
+
+// ItemV210 represents an item in a package (v2.1.0)
+message ItemV210 {
+  string supplier_product_id = 1;
+  optional string supplier_part_id = 2;
+  optional string distributor_product_id = 3;
+  optional string distributor_part_id = 4;
+  optional int32 purchase_order_line_number = 5;
+  Quantity quantity = 6;
+}
+
+// AdvanceShipmentNotification represents an ASN to be sent (v2.1.0)
+message AdvanceShipmentNotification {
+  string purchase_order_number = 1;
+  bool purchase_order_shipped_in_full = 2;
+  repeated ShipmentV210 shipments = 3;
+}

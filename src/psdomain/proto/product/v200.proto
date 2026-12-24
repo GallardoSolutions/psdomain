@@ -1,0 +1,285 @@
+syntax = "proto3";
+
+package product;
+
+option go_package = "promostandardsgateway/proto/product";
+
+import "google/protobuf/timestamp.proto";
+import "proto/inventory/shared.proto";
+import "proto/product/v100.proto";
+
+// ProductService provides methods for retrieving product data
+service ProductService {
+  // v2.0.0 methods
+  rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+  rpc GetProductCloseOut(GetProductCloseOutRequest) returns (GetProductCloseOutResponse);
+  rpc GetProductSellable(GetProductSellableRequest) returns (GetProductSellableResponse);
+  rpc GetProductDateModified(GetProductDateModifiedRequest) returns (GetProductDateModifiedResponse);
+
+  // v1.0.0 methods
+  rpc GetProductV100(GetProductRequestV100) returns (GetProductResponseV100);
+  rpc GetProductCloseOutV100(GetProductCloseOutRequestV100) returns (GetProductCloseOutResponseV100);
+  rpc GetProductSellableV100(GetProductSellableRequestV100) returns (GetProductSellableResponseV100);
+  rpc GetProductDateModifiedV100(GetProductDateModifiedRequestV100) returns (GetProductDateModifiedResponseV100);
+}
+
+// ============================================================
+// v2.0.0 Request/Response Messages
+// ============================================================
+
+// GetProductRequest contains parameters for retrieving product data
+message GetProductRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  string localization_country = 4;   // Required: ISO 3166-1 Alpha 2 (e.g., "US")
+  string localization_language = 5;  // Required: ISO 639-1 Alpha 2 (e.g., "en")
+  string product_id = 6;
+  optional string part_id = 7;
+  optional string color_name = 8;
+  repeated ApparelSize apparel_sizes = 9;
+}
+
+// GetProductResponse contains the product data
+message GetProductResponse {
+  Product product = 1;
+  repeated inventory.ServiceMessage service_messages = 2;
+}
+
+// GetProductCloseOutRequest contains parameters for retrieving closeout products
+message GetProductCloseOutRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+}
+
+// GetProductCloseOutResponse contains the closeout products list
+message GetProductCloseOutResponse {
+  repeated ProductGroup products = 1;
+  repeated inventory.ServiceMessage service_messages = 2;
+}
+
+// GetProductSellableRequest contains parameters for retrieving sellable products
+message GetProductSellableRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  optional string localization_country = 4;
+  optional string localization_language = 5;
+  optional string product_id = 6;
+  optional string part_id = 7;
+  optional string line_name = 8;
+  bool is_sellable = 9;  // Required
+}
+
+// GetProductSellableResponse contains the sellable products list
+message GetProductSellableResponse {
+  repeated ProductGroup products = 1;
+  repeated inventory.ServiceMessage service_messages = 2;
+}
+
+// GetProductDateModifiedRequest contains parameters for retrieving modified products
+message GetProductDateModifiedRequest {
+  string supplier_code = 1;
+  string environment = 2;
+  inventory.Credentials credentials = 3;
+  google.protobuf.Timestamp change_timestamp = 4;  // Required: UTC timestamp
+}
+
+// GetProductDateModifiedResponse contains the modified products list
+message GetProductDateModifiedResponse {
+  repeated ProductGroup products = 1;
+  repeated inventory.ServiceMessage service_messages = 2;
+}
+
+// ProductGroup represents a grouped product with its parts (used by CloseOut, Sellable, DateModified)
+message ProductGroup {
+  string product_id = 1;
+  repeated string part_ids = 2;
+  optional string culture_point = 3;  // Only populated for GetProductSellable v2.0.0
+}
+
+// ============================================================
+// Product Data Types (v2.0.0)
+// ============================================================
+
+// Product represents complete product information
+message Product {
+  string product_id = 1;
+  string product_name = 2;
+  repeated string descriptions = 3;
+  optional google.protobuf.Timestamp price_expires_date = 4;
+  repeated ProductMarketingPoint marketing_points = 5;
+  repeated ProductKeyword keywords = 6;
+  optional string product_brand = 7;
+  optional bool export = 8;
+  repeated ProductCategory categories = 9;
+  repeated RelatedProduct related_products = 10;
+  optional string primary_image_url = 11;
+  repeated ProductPriceGroup price_groups = 12;
+  optional bool compliance_info_available = 13;
+  optional int32 unspsc_commodity_code = 14;
+  repeated LocationDecoration location_decorations = 15;
+  repeated ProductPart parts = 16;
+  google.protobuf.Timestamp last_change_date = 17;
+  google.protobuf.Timestamp creation_date = 18;
+  optional google.protobuf.Timestamp end_date = 19;
+  optional google.protobuf.Timestamp effective_date = 20;
+  optional bool is_caution = 21;
+  optional string caution_comment = 22;
+  optional bool is_closeout = 23;
+  optional string line_name = 24;
+  optional string default_setup_charge = 25;
+  optional string default_run_charge = 26;
+  optional string imprint_size = 27;
+  repeated FobPoint fob_points = 28;
+  optional string website_url = 29;
+}
+
+// ProductMarketingPoint represents a marketing point
+message ProductMarketingPoint {
+  optional string point_type = 1;
+  string point_copy = 2;
+}
+
+// ProductKeyword represents a product keyword
+message ProductKeyword {
+  string keyword = 1;
+}
+
+// ProductCategory represents a product category
+message ProductCategory {
+  string category = 1;
+  optional string sub_category = 2;
+}
+
+// RelatedProduct represents a related product
+message RelatedProduct {
+  string relation_type = 1;  // Substitute, Companion Sell, Common Grouping
+  string product_id = 2;
+  optional string part_id = 3;
+}
+
+// ProductPriceGroup represents a group of prices with currency
+message ProductPriceGroup {
+  repeated ProductPrice prices = 1;
+  string group_name = 2;
+  string currency = 3;
+  optional string description = 4;
+}
+
+// ProductPrice represents a price tier
+message ProductPrice {
+  int32 quantity_min = 1;
+  optional int32 quantity_max = 2;
+  string price = 3;  // decimal as string
+  optional string discount_code = 4;
+}
+
+// LocationDecoration represents decoration location info (v2.0.0 only)
+message LocationDecoration {
+  string location_name = 1;
+  optional int32 max_imprint_colors = 2;
+  string decoration_name = 3;
+  bool location_decoration_combo_default = 4;
+  bool price_includes = 5;
+}
+
+// FobPoint represents a shipping point (v2.0.0 only)
+message FobPoint {
+  string fob_id = 1;
+  string fob_city = 2;
+  string fob_state = 3;
+  string fob_postal_code = 4;
+  string fob_country = 5;
+}
+
+// ProductPart represents a product variant/part
+message ProductPart {
+  string part_id = 1;
+  optional Color primary_color = 2;
+  repeated string descriptions = 3;
+  optional string country_of_origin = 4;
+  repeated Color colors = 5;
+  optional string primary_material = 6;
+  repeated Specification specifications = 7;
+  optional string shape = 8;
+  optional ApparelSize apparel_size = 9;
+  optional Dimension dimension = 10;
+  optional int32 lead_time = 11;
+  optional string unspsc = 12;
+  optional string gtin = 13;
+  optional bool is_rush_service = 14;
+  repeated ProductPackage product_packaging = 15;
+  repeated ShippingPackage shipping_packaging = 16;
+  optional google.protobuf.Timestamp end_date = 17;
+  optional google.protobuf.Timestamp effective_date = 18;
+  optional bool is_closeout = 19;
+  optional bool is_caution = 20;
+  optional string caution_comment = 21;
+  optional string nmfc_code = 22;
+  optional string nmfc_description = 23;
+  optional string nmfc_number = 24;
+  optional bool is_on_demand = 25;
+  optional bool is_hazmat = 26;
+  optional string website_url = 27;
+}
+
+// Color represents a color with various specifications
+message Color {
+  optional string standard_color_name = 1;
+  optional string hex = 2;
+  optional string approximate_pms = 3;
+  string color_name = 4;
+}
+
+// Specification represents a product specification
+message Specification {
+  string specification_type = 1;  // Length, Thickness, Volume, etc.
+  optional string specification_uom = 2;
+  string measurement_value = 3;
+}
+
+// ApparelSize represents apparel sizing information
+message ApparelSize {
+  string apparel_style = 1;  // Unisex, Mens, Womens, etc.
+  string label_size = 2;     // XS, S, M, L, XL, etc.
+  optional string custom_size = 3;
+}
+
+// Dimension represents physical dimensions
+message Dimension {
+  string dimension_uom = 1;  // MM, CM, IN, FT, etc.
+  optional string depth = 2;
+  optional string height = 3;
+  optional string width = 4;
+  string weight_uom = 5;     // KG, LB, OZ, etc.
+  optional string weight = 6;
+}
+
+// ProductPackage represents product packaging info
+message ProductPackage {
+  bool default = 1;
+  string package_type = 2;
+  optional string description = 3;
+  string quantity = 4;
+  string dimension_uom = 5;
+  optional string depth = 6;
+  optional string height = 7;
+  optional string width = 8;
+  string weight_uom = 9;
+  optional string weight = 10;
+}
+
+// ShippingPackage represents shipping packaging info
+message ShippingPackage {
+  string package_type = 1;
+  optional string description = 2;
+  string quantity = 3;
+  string dimension_uom = 4;
+  optional string depth = 5;
+  optional string height = 6;
+  optional string width = 7;
+  string weight_uom = 8;
+  optional string weight = 9;
+}

@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package inventory;
+
+option go_package = "promostandardsgateway/proto/inventory";
+
+import "google/protobuf/timestamp.proto";
+import "proto/inventory/shared.proto";
+
+// NOTE: The v1.2.1 RPC is defined in InventoryService (v200.proto) as GetInventoryLevelsV121
+// This file contains only the message definitions for v1.2.1
+
+// FilterV121 contains optional filter parameters for v1.2.1 inventory requests
+message FilterV121 {
+  // Filter by colors
+  repeated string colors = 1;
+
+  // Filter by sizes
+  repeated string sizes = 2;
+
+  // Filter by generic selection criteria
+  repeated string selections = 3;
+}
+
+// GetInventoryLevelsRequestV121 contains the parameters for retrieving inventory levels
+message GetInventoryLevelsRequestV121 {
+  // Supplier code from config.yaml
+  string supplier_code = 1;
+
+  // Environment: "prod" or "stage"
+  string environment = 2;
+
+  // Authentication credentials
+  Credentials credentials = 3;
+
+  // Product ID to query
+  string product_id = 4;
+
+  // Optional filters
+  optional FilterV121 filter = 5;
+}
+
+// GetInventoryLevelsResponseV121 contains the inventory data for v1.2.1
+message GetInventoryLevelsResponseV121 {
+  InventoryV121 inventory = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// GetFilterValuesRequestV121 contains the parameters for retrieving filter values (v1.2.1)
+message GetFilterValuesRequestV121 {
+  string supplier_code = 1;
+  string environment = 2;
+  Credentials credentials = 3;
+  string product_id = 4;
+}
+
+// GetFilterValuesResponseV121 contains available filter values for v1.2.1
+message GetFilterValuesResponseV121 {
+  FilterValuesV121 filter_values = 1;
+  repeated ServiceMessage service_messages = 2;
+}
+
+// FilterValuesV121 contains the available filter options for a product (v1.2.1)
+message FilterValuesV121 {
+  string product_id = 1;
+  repeated string colors = 2;        // FilterColorArray
+  repeated string sizes = 3;         // FilterSizeArray
+  repeated string selections = 4;    // FilterSelectionArray
+  optional string error_message = 5;
+}
+
+// InventoryV121 represents product inventory information for v1.2.1
+message InventoryV121 {
+  string product_id = 1;
+  repeated ProductVariationInventory product_variations = 2;
+  repeated ProductCompanionInventory product_companions = 3;
+  optional string error_message = 4;
+}
+
+// AttributeFlex represents a flexible attribute with ID, name, and value
+message AttributeFlex {
+  string id = 1;
+  string name = 2;
+  string value = 3;
+}
+
+// ProductVariationInventory represents the inventory details for a product variation
+message ProductVariationInventory {
+  string part_id = 1;
+  optional string part_description = 2;
+  optional string part_brand = 3;
+  optional string price_variance = 4;
+  int64 quantity_available = 5;
+  optional string attribute_color = 6;
+  optional string attribute_size = 7;
+  optional string attribute_selection = 8;
+  repeated AttributeFlex flex_attributes = 9;
+  optional string custom_product_message = 10;
+  optional string entry_type = 11;
+  optional google.protobuf.Timestamp valid_timestamp = 12;
+}
+
+// ProductCompanionInventory represents the inventory details for a companion product
+message ProductCompanionInventory {
+  string part_id = 1;
+  optional string part_description = 2;
+  optional string part_brand = 3;
+  optional string price = 4;
+  int64 quantity_available = 5;
+  optional string attribute_color = 6;
+  optional string attribute_size = 7;
+  optional string attribute_selection = 8;
+  optional string entry_type = 9;
+  repeated AttributeFlex flex_attributes = 10;
+  optional string custom_product_message = 11;
+  optional google.protobuf.Timestamp valid_timestamp = 12;
+}

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package inventory;
+
+option go_package = "promostandardsgateway/proto/inventory";
+
+// Credentials contains authentication information for PromoStandards endpoints
+message Credentials {
+  string username = 1;
+  string password = 2;
+}
+
+// ServiceMessage represents a message from the PromoStandards service
+message ServiceMessage {
+  int32 code = 1;
+  string description = 2;
+  string severity = 3;
+}
